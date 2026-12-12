@@ -8,26 +8,16 @@ const meta = {
     layout: 'fullscreen',
   },
   args: {
-    progress: 0.42,
-  },
-  argTypes: {
-    progress: { control: { type: 'range', min: 0, max: 1, step: 0.01 } },
+    lang: 'en',
+    force: true,
   },
 } satisfies Meta<typeof PreloadScreen>
 
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Loading: Story = {}
+export const ChristmasIntro: Story = {}
 
-export const AlmostDone: Story = {
-  args: { progress: 0.92 },
-}
-
-export const Done: Story = {
-  args: { progress: 1 },
-}
-
-export const Indeterminate: Story = {
-  args: { progress: 0 },
+export const Slovak: Story = {
+  args: { lang: 'sk', force: true },
 }

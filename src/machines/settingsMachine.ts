@@ -31,7 +31,7 @@ function applyAnimations(animations: AnimationsPref) {
 }
 
 function readInitialTheme(): Theme {
-  return loadSetting<Theme>('portfolio-theme', 'light')
+  return loadSetting<Theme>('portfolio-theme', 'dark')
 }
 
 function readInitialAnimations(): AnimationsPref {
@@ -101,7 +101,7 @@ export const settingsMachine = setup({
   id: 'settings',
   initial: 'booting',
   context: {
-    theme: 'light',
+    theme: 'dark',
     animations: 'on',
   },
   states: {

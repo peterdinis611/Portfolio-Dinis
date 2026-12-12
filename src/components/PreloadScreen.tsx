@@ -1,77 +1,86 @@
 'use client'
 
-import { motion } from 'framer-motion'
-import { ProfilePhoto } from '@/components/ui/ProfilePhoto'
-import { Spinner } from '@/components/ui/spinner'
-import { useMotionDisabled } from '@/hooks/useMotionDisabled'
+import { useEffect, useRef, useState } from 'react'
+import { DisneySplash } from '@/components/streaming/DisneySplash'
 import { type Lang, translations } from '@/i18n/translations'
 
 type PreloadScreenProps = {
-  progress?: number
   lang?: Lang
+  onDone?: () => void
+  /** Force-show (skip session gate) — Storybook / tests */
+  force?: boolean
 }
 
-function getStoredLang(): Lang {
+/** Bump when intro visuals change so returning visitors see the new splash once. */
+export const DISNEY_INTRO_SESSION_KEY = 'portfolio-disney-intro-v3-xmas'
+
+function shouldSkipIntro(force: boolean): boolean {
+  if (force) return false
   try {
-    return localStorage.getItem('portfolio-lang') === 'en' ? 'en' : 'sk'
+    if (sessionStorage.getItem(DISNEY_INTRO_SESSION_KEY) === '1') return true
   } catch {
-    return 'sk'
+    /* ignore */
   }
+  if (
+    document.documentElement.dataset.animations === 'off' ||
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
+    return true
+  }
+  return false
 }
 
-export function PreloadScreen({ progress = 0, lang }: PreloadScreenProps) {
-  const resolvedLang = lang ?? getStoredLang()
-  const ui = translations[resolvedLang].ui
-  const pct = Math.round(Math.min(1, Math.max(0, progress)) * 100)
-  const hasProgress = progress > 0
-  const reduce = useMotionDisabled()
-  const done = pct >= 100
+export function PreloadScreen({ lang = 'sk', onDone, force = false }: PreloadScreenProps) {
+  const ui = translations[lang].ui
+  const [phase, setPhase] = useState<'boot' | 'enter' | 'hold' | 'exit' | 'gone'>('boot')
+  const doneRef = useRef(false)
 
-  const label = done ? ui.preloadDone : ui.preloadLoading
+  useEffect(() => {
+    if (shouldSkipIntro(force)) {
+      setPhase('gone')
+      if (!doneRef.current) {
+        doneRef.current = true
+        onDone?.()
+      }
+      return
+    }
+
+    setPhase('enter')
+    const hold = window.setTimeout(() => setPhase('hold'), 900)
+    const exit = window.setTimeout(() => setPhase('exit'), 2600)
+    const done = window.setTimeout(() => {
+      try {
+        sessionStorage.setItem(DISNEY_INTRO_SESSION_KEY, '1')
+      } catch {
+        /* ignore */
+      }
+      setPhase('gone')
+      if (!doneRef.current) {
+        doneRef.current = true
+        onDone?.()
+      }
+    }, 3300)
+
+    return () => {
+      window.clearTimeout(hold)
+      window.clearTimeout(exit)
+      window.clearTimeout(done)
+    }
+  }, [force, onDone])
+
+  if (phase === 'gone') return null
+
+  if (phase === 'boot') {
+    return <div className="disney-intro disney-intro--festive" aria-hidden />
+  }
 
   return (
-    <div className="preload" role="status" aria-live="polite" aria-label={ui.preloadAria}>
-      <div className="preload-backdrop" aria-hidden />
-
-      <motion.div
-        className="preload-panel"
-        initial={reduce ? false : { opacity: 0, y: 16, scale: 0.98 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: reduce ? 0 : 0.5, ease: [0.22, 1, 0.36, 1] }}
-      >
-        <div className="preload-avatar-ring" aria-hidden>
-          <ProfilePhoto className="preload-avatar" priority />
-        </div>
-
-        <h1 className="preload-name">Peter Dinis</h1>
-        <p className="preload-role">{ui.preloadRole}</p>
-
-        <div className="preload-progress">
-          <div className="preload-progress-head">
-            <p className="preload-label">{label}</p>
-            {hasProgress ? (
-              <span className="preload-pct" aria-hidden>
-                {pct}%
-              </span>
-            ) : null}
-          </div>
-
-          {hasProgress ? (
-            <div className="preload-bar" aria-hidden>
-              <motion.div
-                className="preload-bar-fill"
-                initial={{ width: '0%' }}
-                animate={{ width: `${pct}%` }}
-                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-              />
-            </div>
-          ) : (
-            <div className="preload-spinner-wrap">
-              <Spinner size="default" label={ui.preloadAria} />
-            </div>
-          )}
-        </div>
-      </motion.div>
-    </div>
+    <DisneySplash
+      lang={lang}
+      variant="fullscreen"
+      festive
+      exiting={phase === 'exit'}
+      label={phase === 'exit' ? ui.preloadDone : ui.preloadLoading}
+    />
   )
 }

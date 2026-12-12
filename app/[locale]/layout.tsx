@@ -1,9 +1,10 @@
 import { notFound } from 'next/navigation'
-import type { ReactNode } from 'react'
+import { type ReactNode, Suspense } from 'react'
 import { LocaleLang } from '@/components/LocaleLang'
-import { NotionShell } from '@/components/notion/NotionShell'
+import { StreamingShell } from '@/components/streaming/StreamingShell'
+import { StreamingSuspenseFallback } from '@/components/streaming/StreamingSuspenseFallback'
 import { AppProviders } from '@/context/AppProviders'
-import { isLocale, LOCALES } from '@/lib/locale'
+import { isLocale, LOCALES, type Locale } from '@/lib/locale'
 
 export const dynamic = 'force-static'
 
@@ -24,7 +25,11 @@ export default async function LocaleLayout({
   return (
     <AppProviders>
       <LocaleLang locale={locale} />
-      <NotionShell locale={locale}>{children}</NotionShell>
+      <StreamingShell locale={locale}>
+        <Suspense fallback={<StreamingSuspenseFallback lang={locale as Locale} />}>
+          {children}
+        </Suspense>
+      </StreamingShell>
     </AppProviders>
   )
 }

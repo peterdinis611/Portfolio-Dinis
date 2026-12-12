@@ -13,10 +13,10 @@ import {
 } from 'react'
 
 /** Wait this long before showing spinner — fast/static navigations stay silent. */
-const SHOW_AFTER_MS = 320
+const SHOW_AFTER_MS = 480
 /** Once shown, keep visible briefly so it doesn’t flicker off. */
-const MIN_VISIBLE_MS = 220
-const MAX_PENDING_MS = 8000
+const MIN_VISIBLE_MS = 160
+const MAX_PENDING_MS = 5000
 
 type RoutePendingApi = {
   /** True only when a nav is slow enough to warrant UI. */

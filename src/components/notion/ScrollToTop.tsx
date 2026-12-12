@@ -45,7 +45,7 @@ export function ScrollToTop({ lang, targetId = 'main-content', className }: Scro
     <AnimatePresence>
       {visible ? (
         <motion.div
-          className={cn('fixed right-4 bottom-4 z-30 sm:right-6 sm:bottom-6', className)}
+          className={cn('fixed bottom-4 z-30 sm:bottom-6', className ?? 'right-4 sm:right-6')}
           initial={reduce ? false : { opacity: 0, y: 12, scale: 0.92 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={reduce ? undefined : { opacity: 0, y: 8, scale: 0.94 }}

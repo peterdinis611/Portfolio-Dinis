@@ -1,6 +1,6 @@
-import { NotionRouteLoading } from '@/components/notion/NotionRouteLoading'
+import { StreamingSuspenseFallback } from '@/components/streaming/StreamingSuspenseFallback'
 
-/** `loading.tsx` does not receive `params` — locale comes from the pathname client-side. */
+/** App Router Suspense boundary for the locale segment. */
 export default function LocaleLoading() {
-  return <NotionRouteLoading />
+  return <StreamingSuspenseFallback />
 }

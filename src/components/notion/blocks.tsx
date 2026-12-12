@@ -31,7 +31,7 @@ export function PageShell({
   className?: string
 }) {
   return (
-    <div className="w-full">
+    <div className="streaming-page w-full">
       {cover}
       <article
         className={cn(

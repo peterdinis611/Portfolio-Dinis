@@ -1,48 +1,31 @@
 import { profilePhotoSources } from './profile-image'
 
 function loadImage(src: string): Promise<void> {
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve) => {
     const img = new Image()
     img.onload = () => resolve()
-    img.onerror = () => reject(new Error(`Failed to load image: ${src}`))
+    img.onerror = () => resolve()
     img.src = src
   })
 }
 
-const preloadSteps = [
-  () => document.fonts.ready,
-  () => Promise.all(profilePhotoSources.map(loadImage)),
-  () => import('../components/notion/NotionPortfolio'),
-  () => import('../components/notion/pages/AboutPage'),
-  () => import('../components/notion/pages/TechPage'),
-] as const
-
-let preloadPromise: Promise<void> | null = null
-
+/** Lightweight warm-up — never blocks first paint; swallows failures. */
 export function preloadApp(onProgress?: (value: number) => void): Promise<void> {
-  if (preloadPromise) return preloadPromise
+  if (typeof window === 'undefined') return Promise.resolve()
+
+  const steps = [
+    () => document.fonts.ready.catch(() => undefined),
+    () => Promise.all(profilePhotoSources.map(loadImage)),
+  ]
 
   let completed = 0
-  const total = preloadSteps.length
-
-  const report = () => {
-    completed += 1
-    onProgress?.(completed / total)
-  }
-
-  preloadPromise = Promise.all(
-    preloadSteps.map(async (step) => {
+  return Promise.all(
+    steps.map(async (step) => {
       await step()
-      report()
+      completed += 1
+      onProgress?.(completed / steps.length)
     }),
-  )
-    .then(() => undefined)
-    .catch((err) => {
-      preloadPromise = null
-      throw err
-    })
-
-  return preloadPromise
+  ).then(() => undefined)
 }
 
 export function getPreloadPromise(): Promise<void> {

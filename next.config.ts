@@ -27,10 +27,11 @@ const nextConfig: NextConfig = {
   },
 
   images: {
-    formats: ['image/avif', 'image/webp'],
-    // Covers are ~1280w; keep srcset lean for this portfolio.
-    deviceSizes: [640, 750, 828, 1080, 1200, 1280, 1536],
-    imageSizes: [64, 96, 128, 256, 384],
+    // Prefer WebP over AVIF for photographic covers — AVIF at default quality reads soft.
+    formats: ['image/webp'],
+    // Match streaming tiles on 2×/3× displays (poster ~220css, landscape ~360css).
+    deviceSizes: [640, 750, 828, 1080, 1200, 1280, 1536, 1920],
+    imageSizes: [96, 128, 256, 384, 512, 640, 750],
     minimumCacheTTL: 60 * 60 * 24 * 30,
   },
 

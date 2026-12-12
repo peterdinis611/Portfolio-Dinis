@@ -1,0 +1,257 @@
+'use client'
+
+import {
+  Briefcase,
+  Code2,
+  FileText,
+  Home,
+  Moon,
+  NotebookPen,
+  Rocket,
+  Search,
+  Settings,
+  Sparkles,
+  Sun,
+  X,
+} from 'lucide-react'
+import { usePathname, useRouter } from 'next/navigation'
+import { useEffect, useState } from 'react'
+import { NotionLink } from '@/components/notion/NotionLink'
+import { getNotionPages } from '@/components/notion/nav'
+import type { NotionPageId } from '@/components/notion/types'
+import { ProfilePhoto } from '@/components/ui/ProfilePhoto'
+import { SettingsContext } from '@/context/AppProviders'
+import { profile } from '@/data/portfolio'
+import { translations } from '@/i18n/translations'
+import type { Locale } from '@/lib/locale'
+import { swapLocalePath } from '@/lib/locale'
+import { pageHref, parsePortfolioRoute } from '@/lib/portfolio-route'
+import { cn } from '@/lib/utils'
+import { ProfileDialog } from './ProfileDialog'
+
+const RAIL: Array<{ id: NotionPageId; icon: typeof Home }> = [
+  { id: 'about', icon: Home },
+  { id: 'projects', icon: Rocket },
+  { id: 'tech', icon: Code2 },
+  { id: 'experience', icon: Briefcase },
+  { id: 'notes', icon: NotebookPen },
+  { id: 'cv', icon: FileText },
+]
+
+type StreamingSidebarProps = {
+  locale: Locale
+  onOpenSearch: () => void
+}
+
+export function StreamingSidebar({ locale, onOpenSearch }: StreamingSidebarProps) {
+  const pathname = usePathname()
+  const router = useRouter()
+  const route = parsePortfolioRoute(pathname)
+  const ui = translations[locale].ui
+  const pages = getNotionPages(locale)
+  const labelById = Object.fromEntries(pages.map((p) => [p.id, p.label])) as Record<string, string>
+  const theme = SettingsContext.useSelector((s) => s.context.theme)
+  const animations = SettingsContext.useSelector((s) => s.context.animations)
+  const actor = SettingsContext.useActorRef()
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [mobileOpen, setMobileOpen] = useState(false)
+  const [profileOpen, setProfileOpen] = useState(false)
+
+  useEffect(() => {
+    void pathname
+    setMobileOpen(false)
+    setSettingsOpen(false)
+    setProfileOpen(false)
+  }, [pathname])
+
+  const switchLang = (next: Locale) => {
+    router.replace(swapLocalePath(pathname, next))
+  }
+
+  const isActive = (id: NotionPageId) =>
+    id === 'about' ? route.page === 'about' : route.page === id
+
+  return (
+    <>
+      <ProfileDialog lang={locale} open={profileOpen} onOpenChange={setProfileOpen} />
+
+      <aside className="streaming-rail" aria-label={ui.notionPages}>
+        <button
+          type="button"
+          className="streaming-rail__avatar"
+          aria-label={profile.name}
+          aria-haspopup="dialog"
+          aria-expanded={profileOpen}
+          onClick={() => setProfileOpen(true)}
+        >
+          <ProfilePhoto className="streaming-rail__avatar-img" priority sizes="2.35rem" />
+        </button>
+
+        <button
+          type="button"
+          className="streaming-rail__btn"
+          onClick={onOpenSearch}
+          aria-label={ui.notionQuickFind}
+          title={`${ui.notionQuickFind} (⌘K)`}
+        >
+          <Search className="streaming-rail__icon" strokeWidth={1.75} aria-hidden />
+        </button>
+
+        <nav className="streaming-rail__nav">
+          {RAIL.map(({ id, icon: Icon }) => {
+            const active = isActive(id)
+            return (
+              <NotionLink
+                key={id}
+                href={pageHref(locale, id)}
+                className={cn('streaming-rail__btn', active && 'streaming-rail__btn--active')}
+                aria-current={active ? 'page' : undefined}
+                title={labelById[id] ?? id}
+              >
+                <Icon className="streaming-rail__icon" strokeWidth={1.75} aria-hidden />
+                <span className="sr-only">{labelById[id] ?? id}</span>
+              </NotionLink>
+            )
+          })}
+        </nav>
+
+        <div className="streaming-rail__footer">
+          <fieldset className="streaming-rail__langs">
+            <legend className="sr-only">{ui.notionLang}</legend>
+            {(['sk', 'en'] as const).map((code) => (
+              <button
+                key={code}
+                type="button"
+                lang={code}
+                aria-pressed={locale === code}
+                title={code.toUpperCase()}
+                onClick={() => switchLang(code)}
+                className={cn(
+                  'streaming-rail__lang',
+                  locale === code && 'streaming-rail__lang--active',
+                )}
+              >
+                {code}
+              </button>
+            ))}
+          </fieldset>
+
+          <button
+            type="button"
+            className={cn('streaming-rail__btn', settingsOpen && 'streaming-rail__btn--active')}
+            onClick={() => setSettingsOpen((o) => !o)}
+            aria-expanded={settingsOpen}
+            aria-label={ui.notionMenu}
+          >
+            <Settings className="streaming-rail__icon" strokeWidth={1.75} aria-hidden />
+          </button>
+        </div>
+      </aside>
+
+      <button
+        type="button"
+        className="streaming-rail-mobile-toggle lg:hidden"
+        onClick={() => setMobileOpen((o) => !o)}
+        aria-expanded={mobileOpen}
+        aria-label={ui.notionMenu}
+      >
+        {mobileOpen ? (
+          <X className="h-5 w-5" aria-hidden />
+        ) : (
+          <ProfilePhoto className="h-8 w-8 overflow-hidden rounded-full" sizes="2rem" />
+        )}
+      </button>
+
+      {mobileOpen ? (
+        <div className="streaming-rail-drawer lg:hidden">
+          <nav aria-label={ui.notionPages}>
+            <ul className="flex flex-col gap-1">
+              {pages.map((page) => (
+                <li key={page.id}>
+                  <NotionLink
+                    href={pageHref(locale, page.id)}
+                    className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] text-white/85 hover:bg-white/10 hover:text-white"
+                  >
+                    {page.label}
+                  </NotionLink>
+                </li>
+              ))}
+            </ul>
+            <button
+              type="button"
+              className="mt-3 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] text-white/85 hover:bg-white/10"
+              onClick={() => {
+                setMobileOpen(false)
+                onOpenSearch()
+              }}
+            >
+              <Search className="h-4 w-4" aria-hidden />
+              {ui.notionQuickFind}
+            </button>
+            <fieldset className="mt-4 flex items-center gap-2 border-0 p-0">
+              <legend className="sr-only">{ui.notionLang}</legend>
+              {(['sk', 'en'] as const).map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  lang={code}
+                  aria-pressed={locale === code}
+                  onClick={() => {
+                    switchLang(code)
+                    setMobileOpen(false)
+                  }}
+                  className={cn(
+                    'rounded-full px-3.5 py-1.5 text-[12px] font-bold uppercase tracking-wider',
+                    locale === code
+                      ? 'bg-white text-[#040714]'
+                      : 'bg-white/10 text-white/70 hover:bg-white/15 hover:text-white',
+                  )}
+                >
+                  {code}
+                </button>
+              ))}
+            </fieldset>
+          </nav>
+        </div>
+      ) : null}
+
+      {settingsOpen ? (
+        <div className="streaming-rail-settings" role="dialog" aria-label={ui.notionMenu}>
+          <button
+            type="button"
+            className="streaming-rail-settings__row"
+            onClick={() => actor.send({ type: 'TOGGLE_THEME' })}
+          >
+            {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            {theme === 'dark' ? ui.themeLight : ui.themeDark}
+          </button>
+          <button
+            type="button"
+            className="streaming-rail-settings__row"
+            onClick={() => actor.send({ type: 'TOGGLE_ANIMATIONS' })}
+          >
+            <Sparkles className="h-4 w-4" />
+            {animations === 'on' ? ui.animationsOff : ui.animationsOn}
+          </button>
+          <div className="streaming-rail-settings__langs">
+            {(['sk', 'en'] as const).map((code) => (
+              <button
+                key={code}
+                type="button"
+                lang={code}
+                aria-pressed={locale === code}
+                onClick={() => switchLang(code)}
+                className={cn(
+                  'rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider',
+                  locale === code ? 'bg-white text-[#040714]' : 'text-white/55 hover:text-white',
+                )}
+              >
+                {code}
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : null}
+    </>
+  )
+}

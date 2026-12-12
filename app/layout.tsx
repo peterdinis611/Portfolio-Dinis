@@ -1,21 +1,20 @@
 import type { Metadata } from 'next'
-import { DM_Sans, Instrument_Serif } from 'next/font/google'
+import { Montserrat, Plus_Jakarta_Sans } from 'next/font/google'
 import Script from 'next/script'
 import '@/index.css'
 import { getSiteUrl, seoCopy } from '@/lib/seo'
 
-const dmSans = DM_Sans({
+const montserrat = Montserrat({
   subsets: ['latin', 'latin-ext'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-dm-sans',
+  weight: ['500', '600', '700', '800'],
+  variable: '--font-montserrat',
   display: 'swap',
 })
 
-const instrumentSerif = Instrument_Serif({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ['latin', 'latin-ext'],
-  weight: ['400'],
-  style: ['normal'],
-  variable: '--font-instrument-serif',
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-jakarta',
   display: 'swap',
 })
 
@@ -25,13 +24,14 @@ export const metadata: Metadata = {
   description: seoCopy.sk.description,
 }
 
-const themeBootScript = `(function(){try{var t=localStorage.getItem('portfolio-theme');if(t!=='dark'&&t!=='light'){var m=document.cookie.match(/(?:^|; )portfolio-theme=(dark|light)/);t=m?m[1]:'light'}var a=localStorage.getItem('portfolio-animations')||'on';var r=document.documentElement;r.dataset.theme=t;r.classList.toggle('dark',t==='dark');r.dataset.animations=a}catch(e){}})();`
+/** Streaming UI defaults to dark navy; still respects saved preference. */
+const themeBootScript = `(function(){try{var t=localStorage.getItem('portfolio-theme');if(t!=='dark'&&t!=='light'){var m=document.cookie.match(/(?:^|; )portfolio-theme=(dark|light)/);t=m?m[1]:'dark'}var a=localStorage.getItem('portfolio-animations')||'on';var r=document.documentElement;r.dataset.theme=t;r.classList.toggle('dark',t==='dark');r.dataset.animations=a}catch(e){}})();`
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
       lang="sk"
-      className={`${dmSans.variable} ${instrumentSerif.variable}`}
+      className={`${montserrat.variable} ${jakarta.variable} dark`}
       suppressHydrationWarning
     >
       <body className="font-sans antialiased">
