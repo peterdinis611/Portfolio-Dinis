@@ -15,11 +15,12 @@ import {
   X,
 } from 'lucide-react'
 import { usePathname, useRouter } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 import { NotionLink } from '@/components/notion/NotionLink'
 import { getNotionPages } from '@/components/notion/nav'
 import type { NotionPageId } from '@/components/notion/types'
 import { ProfilePhoto } from '@/components/ui/ProfilePhoto'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { SettingsContext } from '@/context/AppProviders'
 import { profile } from '@/data/portfolio'
 import { translations } from '@/i18n/translations'
@@ -28,6 +29,23 @@ import { swapLocalePath } from '@/lib/locale'
 import { pageHref, parsePortfolioRoute } from '@/lib/portfolio-route'
 import { cn } from '@/lib/utils'
 import { ProfileDialog } from './ProfileDialog'
+
+function RailTooltip({
+  label,
+  children,
+  side = 'right',
+}: {
+  label: string
+  children: ReactNode
+  side?: 'right' | 'top' | 'bottom' | 'left'
+}) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>{children}</TooltipTrigger>
+      <TooltipContent side={side}>{label}</TooltipContent>
+    </Tooltip>
+  )
+}
 
 const RAIL: Array<{ id: NotionPageId; icon: typeof Home }> = [
   { id: 'about', icon: Home },
@@ -75,78 +93,88 @@ export function StreamingSidebar({ locale, onOpenSearch }: StreamingSidebarProps
     <>
       <ProfileDialog lang={locale} open={profileOpen} onOpenChange={setProfileOpen} />
 
-      <aside className="streaming-rail" aria-label={ui.notionPages}>
-        <button
-          type="button"
-          className="streaming-rail__avatar"
-          aria-label={profile.name}
-          aria-haspopup="dialog"
-          aria-expanded={profileOpen}
-          onClick={() => setProfileOpen(true)}
-        >
-          <ProfilePhoto className="streaming-rail__avatar-img" priority sizes="2.35rem" />
-        </button>
+      <TooltipProvider delayDuration={200} skipDelayDuration={120}>
+        <aside className="streaming-rail" aria-label={ui.notionPages}>
+          <RailTooltip label={profile.name}>
+            <button
+              type="button"
+              className="streaming-rail__avatar"
+              aria-label={profile.name}
+              aria-haspopup="dialog"
+              aria-expanded={profileOpen}
+              onClick={() => setProfileOpen(true)}
+            >
+              <ProfilePhoto className="streaming-rail__avatar-img" priority sizes="2.35rem" />
+            </button>
+          </RailTooltip>
 
-        <button
-          type="button"
-          className="streaming-rail__btn"
-          onClick={onOpenSearch}
-          aria-label={ui.notionQuickFind}
-          title={`${ui.notionQuickFind} (⌘K)`}
-        >
-          <Search className="streaming-rail__icon" strokeWidth={1.75} aria-hidden />
-        </button>
+          <RailTooltip label={`${ui.notionQuickFind} (⌘K)`}>
+            <button
+              type="button"
+              className="streaming-rail__btn"
+              onClick={onOpenSearch}
+              aria-label={ui.notionQuickFind}
+            >
+              <Search className="streaming-rail__icon" strokeWidth={1.75} aria-hidden />
+            </button>
+          </RailTooltip>
 
-        <nav className="streaming-rail__nav">
-          {RAIL.map(({ id, icon: Icon }) => {
-            const active = isActive(id)
-            return (
-              <NotionLink
-                key={id}
-                href={pageHref(locale, id)}
-                className={cn('streaming-rail__btn', active && 'streaming-rail__btn--active')}
-                aria-current={active ? 'page' : undefined}
-                title={labelById[id] ?? id}
-              >
-                <Icon className="streaming-rail__icon" strokeWidth={1.75} aria-hidden />
-                <span className="sr-only">{labelById[id] ?? id}</span>
-              </NotionLink>
-            )
-          })}
-        </nav>
+          <nav className="streaming-rail__nav">
+            {RAIL.map(({ id, icon: Icon }) => {
+              const active = isActive(id)
+              const label = labelById[id] ?? id
+              return (
+                <RailTooltip key={id} label={label}>
+                  <NotionLink
+                    href={pageHref(locale, id)}
+                    className={cn('streaming-rail__btn', active && 'streaming-rail__btn--active')}
+                    aria-current={active ? 'page' : undefined}
+                    aria-label={label}
+                  >
+                    <Icon className="streaming-rail__icon" strokeWidth={1.75} aria-hidden />
+                    <span className="sr-only">{label}</span>
+                  </NotionLink>
+                </RailTooltip>
+              )
+            })}
+          </nav>
 
-        <div className="streaming-rail__footer">
-          <fieldset className="streaming-rail__langs">
-            <legend className="sr-only">{ui.notionLang}</legend>
-            {(['sk', 'en'] as const).map((code) => (
+          <div className="streaming-rail__footer">
+            <fieldset className="streaming-rail__langs">
+              <legend className="sr-only">{ui.notionLang}</legend>
+              {(['sk', 'en'] as const).map((code) => (
+                <RailTooltip key={code} label={code.toUpperCase()}>
+                  <button
+                    type="button"
+                    lang={code}
+                    aria-pressed={locale === code}
+                    aria-label={code.toUpperCase()}
+                    onClick={() => switchLang(code)}
+                    className={cn(
+                      'streaming-rail__lang',
+                      locale === code && 'streaming-rail__lang--active',
+                    )}
+                  >
+                    {code}
+                  </button>
+                </RailTooltip>
+              ))}
+            </fieldset>
+
+            <RailTooltip label={ui.notionMenu}>
               <button
-                key={code}
                 type="button"
-                lang={code}
-                aria-pressed={locale === code}
-                title={code.toUpperCase()}
-                onClick={() => switchLang(code)}
-                className={cn(
-                  'streaming-rail__lang',
-                  locale === code && 'streaming-rail__lang--active',
-                )}
+                className={cn('streaming-rail__btn', settingsOpen && 'streaming-rail__btn--active')}
+                onClick={() => setSettingsOpen((o) => !o)}
+                aria-expanded={settingsOpen}
+                aria-label={ui.notionMenu}
               >
-                {code}
+                <Settings className="streaming-rail__icon" strokeWidth={1.75} aria-hidden />
               </button>
-            ))}
-          </fieldset>
-
-          <button
-            type="button"
-            className={cn('streaming-rail__btn', settingsOpen && 'streaming-rail__btn--active')}
-            onClick={() => setSettingsOpen((o) => !o)}
-            aria-expanded={settingsOpen}
-            aria-label={ui.notionMenu}
-          >
-            <Settings className="streaming-rail__icon" strokeWidth={1.75} aria-hidden />
-          </button>
-        </div>
-      </aside>
+            </RailTooltip>
+          </div>
+        </aside>
+      </TooltipProvider>
 
       <button
         type="button"

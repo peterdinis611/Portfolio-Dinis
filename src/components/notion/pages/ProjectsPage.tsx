@@ -1,13 +1,18 @@
 'use client'
 
-import { Search } from 'lucide-react'
+import { ArrowUpRight, Search } from 'lucide-react'
+import { useMemo, useState } from 'react'
 import { ContentRow } from '@/components/streaming/ContentRow'
+import { CoverImage, LANDSCAPE_SIZES } from '@/components/streaming/CoverImage'
+import { HubPills } from '@/components/streaming/HubPills'
 import { MediaCard } from '@/components/streaming/MediaCard'
 import { ScrollReveal } from '@/components/streaming/ScrollReveal'
+import { ExternalLink } from '@/components/ui/ExternalLink'
 import { getProjectCover } from '@/data/page-covers'
-import { getProjectsForList, type ProjectListId, projects } from '@/data/portfolio'
+import { getProjectsForList, type Project, type ProjectListId, projects } from '@/data/portfolio'
 import { type Lang, translations } from '@/i18n/translations'
 import { projectHref } from '@/lib/portfolio-route'
+import { NotionLink } from '../NotionLink'
 import { getProjectListLabel } from '../nav'
 import { PageCtaPanel } from '../PageCtaPanel'
 
@@ -16,8 +21,22 @@ type ProjectsPageProps = {
   projectList?: ProjectListId
 }
 
+type ShelfFilter = 'all' | 'desktop' | 'web' | 'live'
+
 function openPortfolioSearch() {
   window.dispatchEvent(new CustomEvent('portfolio:open-search'))
+}
+
+function isDesktop(project: Project) {
+  return /\bTauri\b/i.test(project.tech)
+}
+
+function isWeb(project: Project) {
+  return /\bNext\.js\b/i.test(project.tech)
+}
+
+function hasLive(project: Project) {
+  return Boolean(project.liveUrl)
 }
 
 export function ProjectsPage({ lang, projectList }: ProjectsPageProps) {
@@ -28,103 +47,165 @@ export function ProjectsPage({ lang, projectList }: ProjectsPageProps) {
     translations[lang].projects.map((p) => [p.id, p.description]),
   ) as Record<string, string>
 
-  const popular = items
-  const trending = [...items].reverse()
-  const yearReview = items.filter((_, i) => i % 2 === 0).concat(items.filter((_, i) => i % 2 === 1))
+  const [filter, setFilter] = useState<ShelfFilter>('all')
+
+  const featured = useMemo(() => items.find((p) => p.liveUrl) ?? items[0], [items])
+  const featuredCover = featured ? getProjectCover(featured.id) : undefined
+
+  const filtered = useMemo(() => {
+    switch (filter) {
+      case 'desktop':
+        return items.filter(isDesktop)
+      case 'web':
+        return items.filter(isWeb)
+      case 'live':
+        return items.filter(hasLive)
+      default:
+        return items
+    }
+  }, [filter, items])
 
   const searchPlaceholder =
     lang === 'sk' ? 'Hľadať podľa názvu, stacku alebo typu' : 'Search by title, stack, or genre'
 
+  const copy = {
+    eyebrow: lang === 'sk' ? 'Katalóg' : 'Catalog',
+    title: pageTitle,
+    subtitle:
+      lang === 'sk'
+        ? 'Vybrané buildy — desktop, web a live demá. Jedna polica, žiadne duplicity.'
+        : 'Selected builds — desktop, web, and live demos. One shelf, no duplicates.',
+    featured: lang === 'sk' ? 'Odporúčané' : 'Featured',
+    all: lang === 'sk' ? 'Všetky projekty' : 'All projects',
+    desktop: lang === 'sk' ? 'Desktop & native' : 'Desktop & native',
+    web: lang === 'sk' ? 'Web & platformy' : 'Web & platforms',
+    live: lang === 'sk' ? 'Live demo' : 'Live demo',
+    open: lang === 'sk' ? 'Otvoriť' : 'Open',
+    visit: lang === 'sk' ? 'Live demo' : 'Live demo',
+    empty: lang === 'sk' ? 'V tomto filtri zatiaľ nič nie je.' : 'Nothing in this filter yet.',
+  }
+
+  const pills = [
+    { id: 'all', label: copy.all, active: filter === 'all', onClick: () => setFilter('all') },
+    {
+      id: 'desktop',
+      label: copy.desktop,
+      active: filter === 'desktop',
+      onClick: () => setFilter('desktop'),
+    },
+    { id: 'web', label: copy.web, active: filter === 'web', onClick: () => setFilter('web') },
+    { id: 'live', label: copy.live, active: filter === 'live', onClick: () => setFilter('live') },
+  ]
+
   return (
     <div className="streaming-browse">
-      <section className="streaming-browse__search" aria-label={ui.notionQuickFind}>
-        <button
-          type="button"
-          className="streaming-browse__search-btn"
-          onClick={openPortfolioSearch}
-        >
-          <Search className="streaming-browse__search-icon" strokeWidth={1.75} aria-hidden />
-          <span className="streaming-browse__search-text">{searchPlaceholder}</span>
-          <kbd className="streaming-browse__kbd">⌘K</kbd>
-        </button>
-        {projectList ? (
-          <p className="streaming-browse__filter">
-            {lang === 'sk' ? 'Filter' : 'Filter'}: <strong>{pageTitle}</strong>
-          </p>
-        ) : null}
-      </section>
+      <header className="streaming-browse__header">
+        <p className="streaming-browse__eyebrow">{copy.eyebrow}</p>
+        <h1 className="streaming-browse__title">{copy.title}</h1>
+        <p className="streaming-browse__subtitle">{copy.subtitle}</p>
+
+        <section className="streaming-browse__search" aria-label={ui.notionQuickFind}>
+          <button
+            type="button"
+            className="streaming-browse__search-btn"
+            onClick={openPortfolioSearch}
+          >
+            <Search className="streaming-browse__search-icon" strokeWidth={1.75} aria-hidden />
+            <span className="streaming-browse__search-text">{searchPlaceholder}</span>
+            <kbd className="streaming-browse__kbd">⌘K</kbd>
+          </button>
+        </section>
+
+        <HubPills items={pills} className="streaming-browse__pills" />
+      </header>
 
       <div className="streaming-browse__body">
-        <ScrollReveal>
-          <ContentRow title={lang === 'sk' ? 'Obľúbené vyhľadávania' : 'Popular Searches'}>
-            {popular.map((project, i) => (
-              <MediaCard
-                key={project.id}
-                href={projectHref(lang, project.id)}
-                title={project.name}
-                subtitle={descriptions[project.id] ?? project.tech}
-                cover={getProjectCover(project.id)}
-                projectId={project.id}
-                variant="landscape"
-                badge={i === 0 ? (lang === 'sk' ? 'Nové' : 'New') : undefined}
-                priority={i < 2}
-              />
-            ))}
-          </ContentRow>
+        {featured && filter === 'all' ? (
+          <ScrollReveal>
+            <article className="streaming-featured">
+              <div className="streaming-featured__media">
+                {featuredCover ? (
+                  <CoverImage
+                    cover={featuredCover}
+                    className="streaming-featured__img"
+                    sizes={LANDSCAPE_SIZES}
+                    priority
+                  />
+                ) : null}
+                <div className="streaming-featured__veil" aria-hidden />
+              </div>
+              <div className="streaming-featured__copy">
+                <span className="streaming-featured__badge">{copy.featured}</span>
+                <h2 className="streaming-featured__title">{featured.name}</h2>
+                <p className="streaming-featured__tech">{featured.tech}</p>
+                <p className="streaming-featured__desc">
+                  {descriptions[featured.id] ?? featured.tech}
+                </p>
+                <div className="streaming-featured__actions">
+                  <NotionLink
+                    href={projectHref(lang, featured.id)}
+                    className="streaming-btn streaming-btn--play"
+                  >
+                    {copy.open}
+                  </NotionLink>
+                  {featured.liveUrl ? (
+                    <ExternalLink
+                      href={featured.liveUrl}
+                      className="streaming-btn streaming-btn--ghost"
+                    >
+                      {copy.visit}
+                      <ArrowUpRight className="h-4 w-4" aria-hidden />
+                    </ExternalLink>
+                  ) : null}
+                </div>
+              </div>
+            </article>
+          </ScrollReveal>
+        ) : null}
+
+        <ScrollReveal delay={40}>
+          {filtered.length === 0 ? (
+            <p className="streaming-browse__empty" role="status">
+              {copy.empty}
+            </p>
+          ) : (
+            <ContentRow
+              title={
+                filter === 'all'
+                  ? copy.all
+                  : (pills.find((p) => p.id === filter)?.label ?? copy.all)
+              }
+              autoPlay={filtered.length > 3}
+            >
+              {filtered.map((project, i) => (
+                <MediaCard
+                  key={project.id}
+                  href={projectHref(lang, project.id)}
+                  title={project.name}
+                  subtitle={
+                    filter === 'all' ? (descriptions[project.id] ?? project.tech) : project.tech
+                  }
+                  cover={getProjectCover(project.id)}
+                  projectId={project.id}
+                  variant="landscape"
+                  showMeta
+                  badge={
+                    project.liveUrl
+                      ? copy.live
+                      : i === 0 && filter === 'all'
+                        ? lang === 'sk'
+                          ? 'Nové'
+                          : 'New'
+                        : undefined
+                  }
+                  priority={i < 2}
+                />
+              ))}
+            </ContentRow>
+          )}
         </ScrollReveal>
 
-        <ScrollReveal delay={60}>
-          <ContentRow title={lang === 'sk' ? 'Trendy vyhľadávania' : 'Trending Searches'}>
-            {trending.map((project, i) => (
-              <MediaCard
-                key={`trend-${project.id}`}
-                href={projectHref(lang, project.id)}
-                title={project.name}
-                subtitle={project.tech}
-                cover={getProjectCover(project.id)}
-                projectId={project.id}
-                variant="landscape"
-                badge={i === 1 ? (lang === 'sk' ? 'Hit' : 'Hot') : undefined}
-              />
-            ))}
-          </ContentRow>
-        </ScrollReveal>
-
-        <ScrollReveal delay={100}>
-          <ContentRow title={lang === 'sk' ? '2026 v skratke' : '2026 in Review'}>
-            {yearReview.map((project, i) => (
-              <MediaCard
-                key={`year-${project.id}`}
-                href={projectHref(lang, project.id)}
-                title={project.name}
-                subtitle={descriptions[project.id] ?? project.tech}
-                cover={getProjectCover(project.id)}
-                projectId={project.id}
-                variant="landscape"
-                badge={i === 0 ? (lang === 'sk' ? 'Finale' : 'Finale') : undefined}
-              />
-            ))}
-          </ContentRow>
-        </ScrollReveal>
-
-        <ScrollReveal delay={120}>
-          <ContentRow title={lang === 'sk' ? 'Odporúčané plagáty' : 'Recommended For You'}>
-            {items.map((project, i) => (
-              <MediaCard
-                key={`poster-${project.id}`}
-                href={projectHref(lang, project.id)}
-                title={project.name}
-                subtitle={project.tech}
-                cover={getProjectCover(project.id)}
-                projectId={project.id}
-                variant="poster"
-                badge={i === 0 ? (lang === 'sk' ? 'Nové' : 'New') : undefined}
-              />
-            ))}
-          </ContentRow>
-        </ScrollReveal>
-
-        <ScrollReveal delay={140}>
+        <ScrollReveal delay={90}>
           <div className="px-4 sm:px-6 lg:px-10">
             <PageCtaPanel lang={lang} />
           </div>
