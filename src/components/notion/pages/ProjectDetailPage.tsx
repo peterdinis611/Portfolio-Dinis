@@ -1,7 +1,7 @@
 'use client'
 
-import { ArrowUpRight, Info, Play } from 'lucide-react'
 import { BrandIcon } from '@/components/icons/BrandIcon'
+import { ArrowUpRight, Info, Play } from '@/components/icons/pulso'
 import { ContentRow } from '@/components/streaming/ContentRow'
 import { CoverImage, HERO_SIZES } from '@/components/streaming/CoverImage'
 import { MediaCard } from '@/components/streaming/MediaCard'
@@ -86,7 +86,7 @@ export function ProjectDetailPage({ lang, projectId }: { lang: Lang; projectId: 
           <div className="streaming-title__actions">
             {play ? (
               <ExternalLink href={play.href} className="streaming-btn streaming-btn--play">
-                <Play className="h-4 w-4 fill-current" aria-hidden />
+                <Play className="h-4 w-4" solid aria-hidden />
                 {copy.play}
               </ExternalLink>
             ) : (
@@ -94,7 +94,7 @@ export function ProjectDetailPage({ lang, projectId }: { lang: Lang; projectId: 
                 href={pageHref(lang, 'contact')}
                 className="streaming-btn streaming-btn--play"
               >
-                <Play className="h-4 w-4 fill-current" aria-hidden />
+                <Play className="h-4 w-4" solid aria-hidden />
                 {copy.play}
               </NotionLink>
             )}

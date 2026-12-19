@@ -22,8 +22,7 @@ const nextConfig: NextConfig = {
   },
 
   experimental: {
-    // lucide-react is optimized by default; these barrels still benefit.
-    optimizePackageImports: ['simple-icons', 'framer-motion'],
+    optimizePackageImports: ['motion', 'pulsoicon-react'],
   },
 
   images: {

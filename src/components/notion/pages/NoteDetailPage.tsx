@@ -1,7 +1,7 @@
 'use client'
 
-import { Check, Link2, Share2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { Check, Link2, Share2 } from '@/components/icons/pulso'
 import { useToast } from '@/components/ui/Toast'
 import { getNote, getRelatedNotes } from '@/data/notes'
 import { getNoteCover } from '@/data/page-covers'

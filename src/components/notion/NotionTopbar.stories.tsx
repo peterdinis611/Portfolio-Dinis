@@ -4,7 +4,7 @@ import type { PortfolioRoute } from '@/lib/portfolio-route'
 import { NotionTopbar } from './NotionTopbar'
 
 const meta = {
-  title: 'Shell/NotionTopbar',
+  title: 'Notion/Legacy/Topbar',
   component: NotionTopbar,
   parameters: {
     layout: 'fullscreen',

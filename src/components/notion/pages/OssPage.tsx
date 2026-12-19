@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight } from '@/components/icons/pulso'
 import { ExternalLink } from '@/components/ui/ExternalLink'
 import { ossCommunity, ossRepos, ossTalks } from '@/data/oss'
 import { type Lang, translations } from '@/i18n/translations'

@@ -46,8 +46,8 @@ export function PreloadScreen({ lang = 'sk', onDone, force = false }: PreloadScr
     }
 
     setPhase('enter')
-    const hold = window.setTimeout(() => setPhase('hold'), 900)
-    const exit = window.setTimeout(() => setPhase('exit'), 2600)
+    const hold = window.setTimeout(() => setPhase('hold'), 520)
+    const exit = window.setTimeout(() => setPhase('exit'), 1480)
     const done = window.setTimeout(() => {
       try {
         sessionStorage.setItem(DISNEY_INTRO_SESSION_KEY, '1')
@@ -59,7 +59,7 @@ export function PreloadScreen({ lang = 'sk', onDone, force = false }: PreloadScr
         doneRef.current = true
         onDone?.()
       }
-    }, 3300)
+    }, 1820)
 
     return () => {
       window.clearTimeout(hold)

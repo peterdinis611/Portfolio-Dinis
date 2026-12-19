@@ -1,31 +1,104 @@
 import type { Decorator, Preview } from '@storybook/react-vite'
+import { type ReactNode, useRef } from 'react'
+import { RoutePendingProvider } from '../src/components/notion/RoutePending'
+import { DISNEY_INTRO_SESSION_KEY } from '../src/components/PreloadScreen'
 import { AppProviders } from '../src/context/AppProviders'
+import { CONTINUE_RESTORE_KEY, CONTINUE_STORAGE_KEY } from '../src/lib/continue-browsing'
+import { setMockLocation } from './mocks/navigation'
+import { disneyTheme } from './theme'
 import '../src/index.css'
-import '../src/styles/preload.css'
 
-const withProviders: Decorator = (Story, context) => {
-  const layout = context.parameters.layout
-  const bare = layout === 'fullscreen' || context.parameters.bare === true
+type StoryFrameProps = {
+  children: ReactNode
+  storyId: string
+  pathname: string
+  skipIntro: boolean
+  keepContinue: boolean
+  padded: boolean
+}
+
+function StoryFrame({
+  children,
+  storyId,
+  pathname,
+  skipIntro,
+  keepContinue,
+  padded,
+}: StoryFrameProps) {
+  const appliedKey = useRef<string | null>(null)
+  const setupKey = `${storyId}|${pathname}|${skipIntro}|${keepContinue}`
+
+  if (appliedKey.current !== setupKey) {
+    appliedKey.current = setupKey
+    setMockLocation(pathname)
+    try {
+      if (skipIntro) sessionStorage.setItem(DISNEY_INTRO_SESSION_KEY, '1')
+      else sessionStorage.removeItem(DISNEY_INTRO_SESSION_KEY)
+      if (!keepContinue) {
+        localStorage.removeItem(CONTINUE_STORAGE_KEY)
+        sessionStorage.removeItem(CONTINUE_RESTORE_KEY)
+        window.dispatchEvent(new Event('portfolio:continue'))
+      }
+    } catch {
+      /* ignore */
+    }
+  }
 
   return (
     <AppProviders>
-      {bare ? (
-        <div className="bg-background text-foreground">
-          <Story />
-        </div>
-      ) : (
-        <div className="min-h-[120px] bg-background p-6 text-foreground">
-          <Story />
-        </div>
-      )}
+      <RoutePendingProvider>
+        {padded ? (
+          <div className="min-h-[160px] bg-background p-6 font-sans text-foreground antialiased">
+            {children}
+          </div>
+        ) : (
+          <div className="min-h-[100dvh] bg-background font-sans text-foreground antialiased">
+            {children}
+          </div>
+        )}
+      </RoutePendingProvider>
     </AppProviders>
   )
 }
 
+const withProviders: Decorator = (Story, context) => {
+  const layout = context.parameters.layout
+  const padded = !(layout === 'fullscreen' || context.parameters.bare === true)
+  const pathname = (context.parameters.pathname as string | undefined) ?? '/en'
+  const skipIntro = context.parameters.skipIntro !== false
+  const keepContinue = context.parameters.keepContinue === true
+
+  return (
+    <StoryFrame
+      storyId={context.id}
+      pathname={pathname}
+      skipIntro={skipIntro}
+      keepContinue={keepContinue}
+      padded={padded}
+    >
+      <Story />
+    </StoryFrame>
+  )
+}
+
 const withTheme: Decorator = (Story, context) => {
-  const theme = (context.globals.theme as 'light' | 'dark') ?? 'light'
+  const theme = (context.globals.theme as 'light' | 'dark') ?? 'dark'
   document.documentElement.dataset.theme = theme
+  document.documentElement.dataset.animations = 'on'
   document.documentElement.classList.toggle('dark', theme === 'dark')
+  document.documentElement.style.setProperty(
+    '--font-montserrat',
+    '"Montserrat", ui-sans-serif, sans-serif',
+  )
+  document.documentElement.style.setProperty(
+    '--font-jakarta',
+    '"Plus Jakarta Sans", ui-sans-serif, sans-serif',
+  )
+  try {
+    localStorage.setItem('portfolio-theme', theme)
+  } catch {
+    /* ignore */
+  }
   return <Story />
 }
 
@@ -38,11 +111,47 @@ const preview: Preview = {
       },
     },
     layout: 'padded',
+    backgrounds: { disable: true },
+    docs: {
+      theme: disneyTheme,
+    },
     options: {
       storySort: {
         order: [
           'Shell',
+          [
+            'PortfolioApp',
+            [
+              'About',
+              'Projects',
+              'Project Detail',
+              'Notes',
+              'Note Detail',
+              'Tech',
+              'Experience',
+              'Cv',
+              'Contact',
+              'Slovak Dark',
+            ],
+            'StreamingSidebar',
+            'StreamingSearchDialog',
+            'ScrollToTop',
+          ],
+          'Streaming',
           'Pages',
+          [
+            'About',
+            'Projects',
+            'ProjectDetail',
+            'Notes',
+            'NoteDetail',
+            'Tech',
+            'Experience',
+            'CV',
+            'Contact',
+            'Error',
+            'NotFound',
+          ],
           'Notion',
           ['PageCover', 'ProjectIcon', '*'],
           'UI',
@@ -58,19 +167,19 @@ const preview: Preview = {
   globalTypes: {
     theme: {
       name: 'Theme',
-      description: 'Notion light / dark theme',
+      description: 'Streaming navy / light theme',
       toolbar: {
         icon: 'circlehollow',
         items: [
-          { value: 'light', title: 'Light', icon: 'sun' },
           { value: 'dark', title: 'Dark', icon: 'moon' },
+          { value: 'light', title: 'Light', icon: 'sun' },
         ],
         dynamicTitle: true,
       },
     },
   },
   initialGlobals: {
-    theme: 'light',
+    theme: 'dark',
   },
   decorators: [withTheme, withProviders],
   tags: ['autodocs'],

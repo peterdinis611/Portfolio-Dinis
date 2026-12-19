@@ -1,6 +1,6 @@
 'use client'
 
-import { Download, Printer } from 'lucide-react'
+import { Download, Printer } from '@/components/icons/pulso'
 import { AvailabilityBanner } from '@/components/notion/AvailabilityBanner'
 import { EmailDisplay } from '@/components/ui/EmailDisplay'
 import { useToast } from '@/components/ui/Toast'

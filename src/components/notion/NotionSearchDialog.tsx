@@ -1,5 +1,6 @@
 'use client'
 
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Copy,
   FileText,
@@ -10,8 +11,7 @@ import {
   SearchX,
   Sparkles,
   Sun,
-} from 'lucide-react'
-import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
+} from '@/components/icons/pulso'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { HighlightedText } from '@/components/ui/HighlightedText'
 import { useToast } from '@/components/ui/Toast'
@@ -351,7 +351,10 @@ export function NotionSearchDialog({
           )}
 
           {!trimmed ? (
-            <p className="mt-2 px-2 pb-1 text-[11px] leading-relaxed text-muted-foreground" id="notion-cmd-hint">
+            <p
+              className="mt-2 px-2 pb-1 text-[11px] leading-relaxed text-muted-foreground"
+              id="notion-cmd-hint"
+            >
               {ui.notionSearchIntro}
             </p>
           ) : null}

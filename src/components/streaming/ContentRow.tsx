@@ -1,7 +1,7 @@
 'use client'
 
-import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
+import { ChevronLeft, ChevronRight } from '@/components/icons/pulso'
 import { cn } from '@/lib/utils'
 
 type ContentRowProps = {

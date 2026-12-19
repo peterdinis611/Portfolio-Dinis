@@ -1,16 +1,17 @@
 import type { Decorator, Meta, StoryObj } from '@storybook/react-vite'
+import { StreamingStage } from '@/storybook/streaming-stage'
 import { NotFoundPage } from './NotFoundPage'
 
 const pageDecorator: Decorator = (Story) => (
-  <div className="mx-auto min-h-[100dvh] max-w-[720px] bg-[var(--editor-surface)] px-4 py-6 sm:px-8">
+  <StreamingStage>
     <Story />
-  </div>
+  </StreamingStage>
 )
 
 const meta = {
   title: 'Pages/NotFound',
   component: NotFoundPage,
-  parameters: { layout: 'fullscreen' },
+  parameters: { layout: 'fullscreen', pathname: '/en/missing' },
   decorators: [pageDecorator],
   args: {
     lang: 'en',
@@ -32,4 +33,5 @@ export const WithoutPath: Story = {
 
 export const Slovak: Story = {
   args: { lang: 'sk' },
+  parameters: { pathname: '/sk/missing' },
 }

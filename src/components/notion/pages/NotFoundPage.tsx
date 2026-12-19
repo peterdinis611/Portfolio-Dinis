@@ -1,6 +1,6 @@
 'use client'
 
-import { motion } from 'framer-motion'
+import { motion } from 'motion/react'
 import { type Lang, translations } from '@/i18n/translations'
 import { pageHref } from '@/lib/portfolio-route'
 import { BlockText, PageShell, PageTitle } from '../blocks'

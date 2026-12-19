@@ -1,7 +1,7 @@
 'use client'
 
-import { Play, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { Play, X } from '@/components/icons/pulso'
 import { NotionLink } from '@/components/notion/NotionLink'
 import type { Lang } from '@/i18n/translations'
 import { type ContinueItem, readContinue, requestContinueRestore } from '@/lib/continue-browsing'
@@ -54,7 +54,7 @@ export function ContinueBar({ lang, className }: ContinueBarProps) {
           onPointerDown={() => requestContinueRestore(item.href, item.progress)}
         >
           <NotionLink href={item.href} className="streaming-continue__link">
-            <Play className="h-3.5 w-3.5 fill-current" aria-hidden />
+            <Play className="h-3.5 w-3.5" solid aria-hidden />
             <span className="streaming-continue__kicker">{copy.kicker}</span>
             <span className="streaming-continue__title">{item.title}</span>
           </NotionLink>

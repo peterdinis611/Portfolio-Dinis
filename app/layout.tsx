@@ -6,14 +6,12 @@ import { getSiteUrl, seoCopy } from '@/lib/seo'
 
 const montserrat = Montserrat({
   subsets: ['latin', 'latin-ext'],
-  weight: ['500', '600', '700', '800'],
   variable: '--font-montserrat',
   display: 'swap',
 })
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ['latin', 'latin-ext'],
-  weight: ['400', '500', '600', '700'],
   variable: '--font-jakarta',
   display: 'swap',
 })
@@ -35,6 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       suppressHydrationWarning
     >
       <body className="font-sans antialiased">
+        <link rel="preload" as="image" href="/profile/avatar-256.webp" type="image/webp" />
         <Script id="theme-boot" strategy="beforeInteractive">
           {themeBootScript}
         </Script>

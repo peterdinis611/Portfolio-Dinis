@@ -1,4 +1,4 @@
-import { FileText } from 'lucide-react'
+import { FileText } from '@/components/icons/pulso'
 import type { PortfolioRoute } from '@/lib/portfolio-route'
 import { routeToVaultFile } from '@/lib/vault-path'
 

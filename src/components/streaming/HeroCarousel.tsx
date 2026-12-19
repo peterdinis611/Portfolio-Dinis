@@ -1,7 +1,7 @@
 'use client'
 
-import { ChevronLeft, ChevronRight, Info, Play } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { ChevronLeft, ChevronRight, Info, Play } from '@/components/icons/pulso'
 import { NotionLink } from '@/components/notion/NotionLink'
 import { ExternalLink } from '@/components/ui/ExternalLink'
 import type { PageCoverImage } from '@/data/page-covers'
@@ -50,10 +50,12 @@ export function HeroCarousel({ slides, eyebrow }: HeroCarouselProps) {
   const reduced = usePrefersReducedMotion()
   const active = slides[index] ?? slides[0]
   const count = slides.length
+  const [neighborsReady, setNeighborsReady] = useState(false)
 
   const go = useCallback(
     (dir: -1 | 1) => {
       if (count < 2) return
+      setNeighborsReady(true)
       setIndex((i) => (i + dir + count) % count)
     },
     [count],
@@ -68,16 +70,26 @@ export function HeroCarousel({ slides, eyebrow }: HeroCarouselProps) {
     onSwipeRight: goPrev,
   })
 
-  /** Only decode current + neighbors — full-bleed 1280w slides are expensive. */
+  useEffect(() => {
+    const enable = () => setNeighborsReady(true)
+    if (typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(enable, { timeout: 900 })
+      return () => window.cancelIdleCallback(id)
+    }
+    const timer = window.setTimeout(enable, 280)
+    return () => window.clearTimeout(timer)
+  }, [])
+
+  /** First paint only needs the active 1280w slide; neighbors wait until idle. */
   const mounted = useMemo(() => {
     if (count === 0) return new Set<number>()
     const set = new Set<number>([index])
-    if (count > 1) {
+    if (neighborsReady && count > 1) {
       set.add((index + 1) % count)
       set.add((index - 1 + count) % count)
     }
     return set
-  }, [index, count])
+  }, [index, count, neighborsReady])
 
   useEffect(() => {
     const onVisibility = () => setVisibleTab(document.visibilityState === 'visible')
@@ -156,12 +168,12 @@ export function HeroCarousel({ slides, eyebrow }: HeroCarouselProps) {
           <div className="mt-5 flex flex-wrap items-center gap-3">
             {isHttpUrl(active.ctaHref) ? (
               <ExternalLink href={active.ctaHref} className="streaming-btn streaming-btn--play">
-                <Play className="h-4 w-4 fill-current" aria-hidden />
+                <Play className="h-4 w-4" solid aria-hidden />
                 {active.ctaLabel}
               </ExternalLink>
             ) : (
               <NotionLink href={active.ctaHref} className="streaming-btn streaming-btn--play">
-                <Play className="h-4 w-4 fill-current" aria-hidden />
+                <Play className="h-4 w-4" solid aria-hidden />
                 {active.ctaLabel}
               </NotionLink>
             )}

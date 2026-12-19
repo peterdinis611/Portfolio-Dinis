@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 
 /**
- * False during SSR and the first client paint so framer-motion `initial`
+ * False during SSR and the first client paint so Motion `initial`
  * styles (opacity: 0) are not baked into prerendered HTML / hydration.
  * After mount, enter animations can run on client navigations.
  */

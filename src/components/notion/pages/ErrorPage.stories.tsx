@@ -1,18 +1,19 @@
 import type { Decorator, Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
+import { StreamingStage } from '@/storybook/streaming-stage'
 import { ErrorPage } from './ErrorPage'
 import { createDemoPortfolioError } from './status-page-parts'
 
 const pageDecorator: Decorator = (Story) => (
-  <div className="mx-auto min-h-[100dvh] max-w-[720px] bg-[var(--editor-surface)] px-4 py-6 sm:px-8">
+  <StreamingStage>
     <Story />
-  </div>
+  </StreamingStage>
 )
 
 const meta = {
   title: 'Pages/Error',
   component: ErrorPage,
-  parameters: { layout: 'fullscreen' },
+  parameters: { layout: 'fullscreen', pathname: '/en/error' },
   decorators: [pageDecorator],
   args: {
     lang: 'en',
@@ -40,4 +41,5 @@ export const WithCustomError: Story = {
 
 export const Slovak: Story = {
   args: { lang: 'sk', demo: true },
+  parameters: { pathname: '/sk/error' },
 }

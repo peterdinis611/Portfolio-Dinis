@@ -34,7 +34,7 @@ function SearchPlayground({
 }
 
 const meta = {
-  title: 'Shell/NotionSearchDialog',
+  title: 'Notion/Legacy/SearchDialog',
   component: NotionSearchDialog,
   parameters: {
     layout: 'fullscreen',

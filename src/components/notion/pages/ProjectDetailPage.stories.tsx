@@ -1,17 +1,18 @@
 import type { Decorator, Meta, StoryObj } from '@storybook/react-vite'
 import { projects } from '@/data/portfolio'
+import { StreamingStage } from '@/storybook/streaming-stage'
 import { ProjectDetailPage } from './ProjectDetailPage'
 
 const pageDecorator: Decorator = (Story) => (
-  <div className="streaming-app min-h-[100dvh] bg-[#040714]">
+  <StreamingStage>
     <Story />
-  </div>
+  </StreamingStage>
 )
 
 const meta = {
   title: 'Pages/ProjectDetail',
   component: ProjectDetailPage,
-  parameters: { layout: 'fullscreen' },
+  parameters: { layout: 'fullscreen', pathname: '/en/projects/boom-scope' },
   decorators: [pageDecorator],
   args: {
     lang: 'en',

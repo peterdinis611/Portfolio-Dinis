@@ -132,7 +132,6 @@ export function AboutPage({ lang }: { lang: Lang }) {
                 liveUrl={project.liveUrl}
                 githubUrl={project.githubUrl}
                 lang={lang}
-                priority={i < 2}
               />
             ))}
           </ContentRow>

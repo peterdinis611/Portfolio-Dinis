@@ -16,6 +16,7 @@ export default async function AboutRoute({ params }: { params: Promise<{ locale:
   const locale = await resolveLocale(params)
   return (
     <>
+      <link rel="preload" as="image" href="/covers/about.webp" type="image/webp" />
       <JsonLd locale={locale} route={{ page: 'about' }} />
       <AboutPage lang={locale} />
     </>

@@ -1,8 +1,8 @@
 'use client'
 
-import { ArrowUpRight, Search } from 'lucide-react'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
+import { ArrowUpRight, Search } from '@/components/icons/pulso'
 import { CollectionTiles } from '@/components/streaming/CollectionTiles'
 import { ContentRow } from '@/components/streaming/ContentRow'
 import { CoverImage, LANDSCAPE_SIZES } from '@/components/streaming/CoverImage'
@@ -44,18 +44,18 @@ export function ProjectsPage({ lang, projectList }: ProjectsPageProps) {
   ) as Record<string, string>
   const router = useRouter()
   const pathname = usePathname()
+  const searchParams = useSearchParams()
   const [filter, setFilterState] = useState<ShelfFilter>('all')
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search)
     if (pathname.includes('/projects')) {
-      setFilterState(parseShelf(params.get('shelf')))
+      setFilterState(parseShelf(searchParams.get('shelf')))
     }
-  }, [pathname])
+  }, [pathname, searchParams])
 
   const setFilter = (next: ShelfFilter) => {
     setFilterState(next)
-    const params = new URLSearchParams(window.location.search)
+    const params = new URLSearchParams(searchParams.toString())
     if (next === 'all') params.delete('shelf')
     else params.set('shelf', next)
     const qs = params.toString()

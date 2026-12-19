@@ -1601,8 +1601,8 @@ html.has-custom-cursor [contenteditable="true"] {
     radial-gradient(900px 500px at 50% 18%, rgba(74, 144, 226, 0.2), transparent 60%), #040714;
   overflow: hidden;
   transition:
-    opacity 700ms ease-in-out,
-    visibility 700ms ease-in-out;
+    opacity 320ms ease-in-out,
+    visibility 320ms ease-in-out;
 }
 
 .disney-intro--festive {
@@ -1636,7 +1636,7 @@ html.has-custom-cursor [contenteditable="true"] {
   inset: 18% 12%;
   background: radial-gradient(ellipse at center, rgba(74, 144, 226, 0.28), transparent 65%);
   filter: blur(8px);
-  animation: disney-glow 2.6s ease-in-out both;
+  animation: disney-glow 1.4s ease-in-out both;
 }
 
 .disney-intro__festive-glow {
@@ -1646,7 +1646,7 @@ html.has-custom-cursor [contenteditable="true"] {
     radial-gradient(circle at 30% 40%, rgba(255, 210, 140, 0.22), transparent 45%),
     radial-gradient(circle at 70% 55%, rgba(220, 70, 70, 0.16), transparent 48%);
   filter: blur(12px);
-  animation: disney-glow 3.2s ease-in-out both;
+  animation: disney-glow 1.6s ease-in-out both;
   pointer-events: none;
 }
 
@@ -1660,7 +1660,7 @@ html.has-custom-cursor [contenteditable="true"] {
     radial-gradient(1px 1px at 30% 78%, rgba(255, 255, 255, 0.3), transparent),
     radial-gradient(1px 1px at 88% 58%, rgba(255, 255, 255, 0.45), transparent);
   opacity: 0.7;
-  animation: disney-stars 2.8s ease-in-out both;
+  animation: disney-stars 1.4s ease-in-out both;
   pointer-events: none;
 }
 
@@ -1723,7 +1723,7 @@ html.has-custom-cursor [contenteditable="true"] {
 .disney-intro__arc-path {
   stroke-dasharray: 420;
   stroke-dashoffset: 420;
-  animation: disney-arc-draw 1.35s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
+  animation: disney-arc-draw 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.08s forwards;
   filter: drop-shadow(0 0 10px rgba(160, 205, 255, 0.55));
 }
 
@@ -1736,7 +1736,7 @@ html.has-custom-cursor [contenteditable="true"] {
   margin-top: -0.85rem;
   display: grid;
   place-items: center;
-  animation: disney-name-in 900ms cubic-bezier(0.22, 1, 0.36, 1) 0.45s both;
+  animation: disney-name-in 480ms cubic-bezier(0.22, 1, 0.36, 1) 0.22s both;
 }
 
 .disney-intro__avatar-img {
@@ -1798,7 +1798,7 @@ html.has-custom-cursor [contenteditable="true"] {
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.92);
-  animation: disney-name-in 900ms cubic-bezier(0.22, 1, 0.36, 1) 0.7s both;
+  animation: disney-name-in 480ms cubic-bezier(0.22, 1, 0.36, 1) 0.38s both;
 }
 
 .disney-intro__role {
@@ -1807,7 +1807,7 @@ html.has-custom-cursor [contenteditable="true"] {
   font-weight: 500;
   letter-spacing: 0.08em;
   color: rgba(255, 255, 255, 0.5);
-  animation: disney-name-in 900ms cubic-bezier(0.22, 1, 0.36, 1) 0.85s both;
+  animation: disney-name-in 480ms cubic-bezier(0.22, 1, 0.36, 1) 0.48s both;
 }
 
 .disney-intro__festive-line {
@@ -1818,7 +1818,7 @@ html.has-custom-cursor [contenteditable="true"] {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: rgba(255, 220, 180, 0.78);
-  animation: disney-name-in 900ms cubic-bezier(0.22, 1, 0.36, 1) 0.95s both;
+  animation: disney-name-in 480ms cubic-bezier(0.22, 1, 0.36, 1) 0.56s both;
 }
 
 .disney-intro__loading {
@@ -1827,7 +1827,7 @@ html.has-custom-cursor [contenteditable="true"] {
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.4);
-  animation: disney-name-in 900ms cubic-bezier(0.22, 1, 0.36, 1) 1.05s both;
+  animation: disney-name-in 480ms cubic-bezier(0.22, 1, 0.36, 1) 0.64s both;
 }
 
 .disney-route-pending {
@@ -2393,7 +2393,6 @@ html.has-custom-cursor [contenteditable="true"] {
 .streaming-hero__nav svg {
   display: block;
   filter: none;
-  transform: none;
 }
 
 .streaming-hero__dots {
@@ -3598,7 +3597,6 @@ html.has-custom-cursor [contenteditable="true"] {
   height: 1rem;
   fill: none !important;
   filter: none !important;
-  transform: none !important;
 }
 
 .streaming-profile__fact-copy {

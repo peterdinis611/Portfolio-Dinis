@@ -1,0 +1,27 @@
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=Montserrat:wght@100..900&family=Plus+Jakarta+Sans:wght@200..800&display=swap"
+  rel="stylesheet"
+/>
+<style>
+  :root {
+    --font-montserrat: "Montserrat", ui-sans-serif, sans-serif;
+    --font-jakarta: "Plus Jakarta Sans", ui-sans-serif, sans-serif;
+  }
+
+  html,
+  body,
+  #storybook-root {
+    background: #040714;
+    color: rgba(255, 255, 255, 0.94);
+    font-family: var(--font-jakarta);
+  }
+
+  html[data-theme='light'],
+  html[data-theme='light'] body,
+  html[data-theme='light'] #storybook-root {
+    background: #0a1230;
+    color: rgba(255, 255, 255, 0.92);
+  }
+</style>

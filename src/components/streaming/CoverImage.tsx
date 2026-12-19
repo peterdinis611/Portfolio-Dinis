@@ -32,7 +32,7 @@ export function CoverImage({ cover, className, sizes, priority = false }: CoverI
         className={cn('streaming-cover', className)}
         loading={priority ? 'eager' : 'lazy'}
         fetchPriority={priority ? 'high' : 'auto'}
-        decoding={priority ? 'sync' : 'async'}
+        decoding="async"
         draggable={false}
         style={cover.objectPosition ? { objectPosition: cover.objectPosition } : undefined}
       />

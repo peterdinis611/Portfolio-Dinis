@@ -1,6 +1,6 @@
 'use client'
 
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'motion/react'
 import type { ReactNode } from 'react'
 import { useEnterMotionReady } from '@/hooks/useEnterMotionReady'
 import { useMotionDisabled } from '@/hooks/useMotionDisabled'

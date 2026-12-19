@@ -1,5 +1,8 @@
 'use client'
 
+import dynamic from 'next/dynamic'
+import { usePathname, useRouter } from 'next/navigation'
+import { type ReactNode, useEffect, useState } from 'react'
 import {
   Briefcase,
   Code2,
@@ -13,9 +16,7 @@ import {
   Sparkles,
   Sun,
   X,
-} from 'lucide-react'
-import { usePathname, useRouter } from 'next/navigation'
-import { type ReactNode, useEffect, useState } from 'react'
+} from '@/components/icons/pulso'
 import { NotionLink } from '@/components/notion/NotionLink'
 import { getNotionPages } from '@/components/notion/nav'
 import type { NotionPageId } from '@/components/notion/types'
@@ -28,7 +29,10 @@ import type { Locale } from '@/lib/locale'
 import { swapLocalePath } from '@/lib/locale'
 import { pageHref, parsePortfolioRoute } from '@/lib/portfolio-route'
 import { cn } from '@/lib/utils'
-import { ProfileDialog } from './ProfileDialog'
+
+const ProfileDialog = dynamic(() => import('./ProfileDialog').then((mod) => mod.ProfileDialog), {
+  ssr: false,
+})
 
 function RailTooltip({
   label,
@@ -91,7 +95,9 @@ export function StreamingSidebar({ locale, onOpenSearch }: StreamingSidebarProps
 
   return (
     <>
-      <ProfileDialog lang={locale} open={profileOpen} onOpenChange={setProfileOpen} />
+      {profileOpen ? (
+        <ProfileDialog lang={locale} open={profileOpen} onOpenChange={setProfileOpen} />
+      ) : null}
 
       <TooltipProvider delayDuration={200} skipDelayDuration={120}>
         <aside className="streaming-rail" aria-label={ui.notionPages}>

@@ -3,7 +3,7 @@ import type { PortfolioRoute } from '@/lib/portfolio-route'
 import { NotionTabBar } from './NotionTabBar'
 
 const meta = {
-  title: 'Shell/NotionTabBar',
+  title: 'Notion/Legacy/TabBar',
   component: NotionTabBar,
   parameters: {
     layout: 'fullscreen',

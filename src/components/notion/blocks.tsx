@@ -1,6 +1,6 @@
-import { ChevronLeft } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { BrandIcon } from '@/components/icons/BrandIcon'
+import { ChevronLeft } from '@/components/icons/pulso'
 import { getNotionTagMeta, notionTagClass } from '@/lib/notion-tags'
 import { cn } from '@/lib/utils'
 import { NotionLink } from './NotionLink'

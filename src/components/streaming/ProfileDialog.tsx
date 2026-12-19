@@ -1,8 +1,15 @@
 'use client'
 
-import { GraduationCap, Languages, type LucideIcon, MapPin, Phone, Sparkles } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { BrandIcon } from '@/components/icons/BrandIcon'
+import {
+  GraduationCap,
+  Languages,
+  MapPin,
+  Phone,
+  type PulsoIcon,
+  Sparkles,
+} from '@/components/icons/pulso'
 import { NotionLink } from '@/components/notion/NotionLink'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { ExternalLink } from '@/components/ui/ExternalLink'
@@ -23,7 +30,7 @@ type ProfileDialogProps = {
 
 type Fact = {
   id: string
-  Icon: LucideIcon
+  Icon: PulsoIcon
   label: string
   value: ReactNode
 }

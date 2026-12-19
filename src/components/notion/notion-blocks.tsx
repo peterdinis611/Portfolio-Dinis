@@ -1,8 +1,8 @@
 'use client'
 
-import { ChevronRight } from 'lucide-react'
 import { Children, isValidElement, type ReactNode } from 'react'
 import { BrandIcon } from '@/components/icons/BrandIcon'
+import { ChevronRight } from '@/components/icons/pulso'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { cn } from '@/lib/utils'
 import { NotionLink } from './NotionLink'

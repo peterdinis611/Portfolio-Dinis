@@ -23,9 +23,9 @@ Interactive portfolio with a Notion-like layout: sidebar, document pages, locale
 | Framework | Next.js 16 (App Router), React 19, TypeScript |
 | Styling | Tailwind CSS v4, shadcn/ui (Radix primitives) |
 | Fonts | Instrument Serif (display), DM Sans (body) via `next/font` |
-| Motion | Framer Motion (`MOTION_EASE`, `useEnterMotionReady` for SSR-safe enters) |
+| Motion | Motion (`motion/react`, `MOTION_EASE`, `useEnterMotionReady` for SSR-safe enters) |
 | State | XState (`@xstate/react`) — theme / animations |
-| Icons | [simple-icons](https://simpleicons.org/) + Lucide |
+| Icons | Inlined brand marks + [PulsoIcon](https://www.npmjs.com/package/pulsoicon-react) |
 | Quality | Biome, Vitest, Storybook |
 
 ## Getting started
@@ -116,7 +116,7 @@ src/
 | `npm run build` | OG images + `next build` (SSG) |
 | `npm start` | Production server |
 | `npm run verify` | `tsc` + Biome CI + Vitest |
-| `npm run storybook` | Component stories (Vite) |
+| `npm run storybook` | Streaming UI stories (Vite, Disney navy) |
 | `npm run og:generate` | Regenerate `public/og/*.svg` |
 
 ## SEO

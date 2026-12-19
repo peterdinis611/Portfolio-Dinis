@@ -7,6 +7,7 @@ const dirname = path.dirname(fileURLToPath(import.meta.url))
 
 const config: StorybookConfig = {
   stories: ['../src/**/*.stories.@(js|jsx|mjs|ts|tsx)'],
+  staticDirs: ['../public'],
   addons: ['@storybook/addon-docs', '@storybook/addon-a11y'],
   framework: {
     name: '@storybook/react-vite',
@@ -20,6 +21,9 @@ const config: StorybookConfig = {
       resolve: {
         alias: {
           '@': path.resolve(dirname, '../src'),
+          'next/link': path.resolve(dirname, './mocks/link.tsx'),
+          'next/navigation': path.resolve(dirname, './mocks/navigation.ts'),
+          'next/dynamic': path.resolve(dirname, './mocks/dynamic.tsx'),
         },
       },
     })

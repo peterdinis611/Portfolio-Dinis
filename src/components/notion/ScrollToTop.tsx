@@ -1,8 +1,8 @@
 'use client'
 
-import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowUp } from 'lucide-react'
+import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useState } from 'react'
+import { ArrowUp } from '@/components/icons/pulso'
 import { Button } from '@/components/ui/button'
 import { useMotionDisabled } from '@/hooks/useMotionDisabled'
 import { type Lang, translations } from '@/i18n/translations'

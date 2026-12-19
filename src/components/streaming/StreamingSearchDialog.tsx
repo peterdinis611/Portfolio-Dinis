@@ -1,5 +1,6 @@
 'use client'
 
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Briefcase,
   Code2,
@@ -8,11 +9,11 @@ import {
   Home,
   Languages,
   Leaf,
-  type LucideIcon,
   Mail,
   Moon,
   NotebookPen,
   Printer,
+  type PulsoIcon,
   Radio,
   Rocket,
   Search,
@@ -20,8 +21,7 @@ import {
   Sparkles,
   Sun,
   Wrench,
-} from 'lucide-react'
-import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
+} from '@/components/icons/pulso'
 import type { CommandPaletteActions } from '@/components/notion/NotionSearchDialog'
 import { getNotionPages } from '@/components/notion/nav'
 import type { NotionPageId } from '@/components/notion/types'
@@ -39,7 +39,7 @@ import { searchPortfolio } from '@/lib/portfolio-search'
 import { cn } from '@/lib/utils'
 import { CoverImage, LANDSCAPE_SIZES } from './CoverImage'
 
-const PAGE_ICONS: Partial<Record<NotionPageId, LucideIcon>> = {
+const PAGE_ICONS: Partial<Record<NotionPageId, PulsoIcon>> = {
   about: Home,
   now: Radio,
   tech: Code2,

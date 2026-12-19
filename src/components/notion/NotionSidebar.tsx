@@ -1,14 +1,14 @@
 'use client'
 
-import { ChevronRight, PanelLeftClose } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
+import { ChevronRight, PanelLeftClose } from '@/components/icons/pulso'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { type Lang, translations } from '@/i18n/translations'
 import type { PortfolioRoute } from '@/lib/portfolio-route'
 import { routeToPath } from '@/lib/portfolio-route'
 import { cn } from '@/lib/utils'
-import { getNotionPages, getProjectNavItems, isProjectsOverviewActive } from './nav'
 import { NotionLink } from './NotionLink'
+import { getNotionPages, getProjectNavItems, isProjectsOverviewActive } from './nav'
 import { ProjectIcon } from './ProjectIcon'
 import type { NotionPageId } from './types'
 

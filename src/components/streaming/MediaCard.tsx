@@ -1,6 +1,5 @@
 'use client'
 
-import { ArrowUpRight, Play } from 'lucide-react'
 import {
   type FocusEvent,
   type PointerEvent,
@@ -13,6 +12,7 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 import { BrandIcon } from '@/components/icons/BrandIcon'
+import { ArrowUpRight, Play } from '@/components/icons/pulso'
 import { NotionLink } from '@/components/notion/NotionLink'
 import { ProjectIcon } from '@/components/notion/ProjectIcon'
 import { ExternalLink } from '@/components/ui/ExternalLink'
@@ -229,7 +229,7 @@ export function MediaCard({
                     href={href}
                     className="streaming-preview__btn streaming-preview__btn--play"
                   >
-                    <Play className="h-3.5 w-3.5 fill-current" aria-hidden />
+                    <Play className="h-3.5 w-3.5" solid aria-hidden />
                     {copy.open}
                   </NotionLink>
                   {liveUrl && isHttpUrl(liveUrl) ? (

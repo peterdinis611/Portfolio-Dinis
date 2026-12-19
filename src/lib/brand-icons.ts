@@ -1,5 +1,8 @@
-import type { SimpleIcon } from 'simple-icons'
-import {
+import { type BrandIconData, packageBrandIconData } from '@/lib/brand-icon-data'
+
+export type { BrandIconData }
+
+const {
   siAuth0,
   siClerk,
   siConvex,
@@ -42,9 +45,7 @@ import {
   siVuedotjs,
   siXstate,
   siZod,
-} from 'simple-icons'
-
-export type BrandIconData = Pick<SimpleIcon, 'path' | 'hex' | 'title'>
+} = packageBrandIconData
 
 /** Icons removed from simple-icons — kept as inline paths for portfolio display. */
 const customBrandIcons: Record<string, BrandIconData> = {

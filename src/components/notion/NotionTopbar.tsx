@@ -1,6 +1,6 @@
 'use client'
 
-import { Menu, PanelLeft, Search, Sparkles } from 'lucide-react'
+import { Menu, PanelLeft, Search, Sparkles } from '@/components/icons/pulso'
 import { ThemeToggleIcon } from '@/components/icons/ThemeToggleIcon'
 import { Button } from '@/components/ui/button'
 import { type Lang, type Theme, translations } from '@/i18n/translations'
@@ -9,8 +9,8 @@ import { pageHref } from '@/lib/portfolio-route'
 import { cn } from '@/lib/utils'
 import { routeToVaultLabel } from '@/lib/vault-path'
 import type { AnimationsPref } from '@/machines/settingsMachine'
-import { getNotionPages } from './nav'
 import { NotionLink } from './NotionLink'
+import { getNotionPages } from './nav'
 import { ProjectIcon } from './ProjectIcon'
 
 type NotionTopbarProps = {

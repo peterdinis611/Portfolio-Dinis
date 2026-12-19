@@ -6,6 +6,7 @@ const meta = {
   component: PreloadScreen,
   parameters: {
     layout: 'fullscreen',
+    skipIntro: false,
   },
   args: {
     lang: 'en',

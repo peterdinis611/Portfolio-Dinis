@@ -3,7 +3,7 @@ import type { PortfolioRoute } from '@/lib/portfolio-route'
 import { NotionStatusBar } from './NotionStatusBar'
 
 const meta = {
-  title: 'Shell/NotionStatusBar',
+  title: 'Notion/Legacy/StatusBar',
   component: NotionStatusBar,
   parameters: {
     layout: 'fullscreen',

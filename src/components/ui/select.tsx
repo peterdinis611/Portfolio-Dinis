@@ -1,8 +1,8 @@
 'use client'
 
 import * as SelectPrimitive from '@radix-ui/react-select'
-import { Check, ChevronDown, ChevronUp } from 'lucide-react'
 import type { ComponentProps } from 'react'
+import { Check, ChevronDown, ChevronUp } from '@/components/icons/pulso'
 import { cn } from '@/lib/utils'
 
 export const Select = SelectPrimitive.Root
@@ -31,7 +31,10 @@ export function SelectTrigger({
     >
       {children}
       <SelectPrimitive.Icon asChild>
-        <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground opacity-80" strokeWidth={2} />
+        <ChevronDown
+          className="h-3.5 w-3.5 shrink-0 text-muted-foreground opacity-80"
+          strokeWidth={2}
+        />
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
   )
@@ -43,7 +46,10 @@ export function SelectScrollUpButton({
 }: ComponentProps<typeof SelectPrimitive.ScrollUpButton>) {
   return (
     <SelectPrimitive.ScrollUpButton
-      className={cn('flex cursor-default items-center justify-center py-1 text-muted-foreground', className)}
+      className={cn(
+        'flex cursor-default items-center justify-center py-1 text-muted-foreground',
+        className,
+      )}
       {...props}
     >
       <ChevronUp className="h-3.5 w-3.5" strokeWidth={2} />
@@ -57,7 +63,10 @@ export function SelectScrollDownButton({
 }: ComponentProps<typeof SelectPrimitive.ScrollDownButton>) {
   return (
     <SelectPrimitive.ScrollDownButton
-      className={cn('flex cursor-default items-center justify-center py-1 text-muted-foreground', className)}
+      className={cn(
+        'flex cursor-default items-center justify-center py-1 text-muted-foreground',
+        className,
+      )}
       {...props}
     >
       <ChevronDown className="h-3.5 w-3.5" strokeWidth={2} />
@@ -102,13 +111,13 @@ export function SelectContent({
   )
 }
 
-export function SelectLabel({
-  className,
-  ...props
-}: ComponentProps<typeof SelectPrimitive.Label>) {
+export function SelectLabel({ className, ...props }: ComponentProps<typeof SelectPrimitive.Label>) {
   return (
     <SelectPrimitive.Label
-      className={cn('px-2 py-1.5 text-[11px] font-semibold tracking-wide text-muted-foreground', className)}
+      className={cn(
+        'px-2 py-1.5 text-[11px] font-semibold tracking-wide text-muted-foreground',
+        className,
+      )}
       {...props}
     />
   )
@@ -147,7 +156,10 @@ export function SelectSeparator({
 }: ComponentProps<typeof SelectPrimitive.Separator>) {
   return (
     <SelectPrimitive.Separator
-      className={cn('-mx-1 my-1 h-px bg-[rgba(55,53,47,0.1)] dark:bg-[rgba(255,255,255,0.1)]', className)}
+      className={cn(
+        '-mx-1 my-1 h-px bg-[rgba(55,53,47,0.1)] dark:bg-[rgba(255,255,255,0.1)]',
+        className,
+      )}
       {...props}
     />
   )

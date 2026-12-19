@@ -1,6 +1,6 @@
 'use client'
 
-import { ChevronRight } from 'lucide-react'
+import { ChevronRight } from '@/components/icons/pulso'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { notionPageBlocks } from '@/i18n/notion-blocks-content'
 import { type Lang, translations } from '@/i18n/translations'

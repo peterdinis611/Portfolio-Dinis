@@ -1,4 +1,3 @@
-import type { LucideIcon } from 'lucide-react'
 import {
   BookMarked,
   BookOpen,
@@ -8,13 +7,14 @@ import {
   HeartPulse,
   KeyRound,
   NotepadText,
+  type PulsoIcon,
   Sparkles,
   Zap,
-} from 'lucide-react'
+} from '@/components/icons/pulso'
 import { getProjectMeta, type ProjectIconTone } from '@/data/portfolio-meta'
 import { cn } from '@/lib/utils'
 
-const projectIcons: Record<string, LucideIcon> = {
+const projectIcons: Record<string, PulsoIcon> = {
   Building2,
   ClipboardList,
   HeartPulse,

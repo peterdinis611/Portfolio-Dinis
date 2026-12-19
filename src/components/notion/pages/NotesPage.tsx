@@ -1,8 +1,8 @@
 'use client'
 
-import { Play, Rss, Search, X } from 'lucide-react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
+import { Play, Rss, Search, X } from '@/components/icons/pulso'
 import { CoverImage, LANDSCAPE_SIZES } from '@/components/streaming/CoverImage'
 import { HubPills } from '@/components/streaming/HubPills'
 import { HighlightedText } from '@/components/ui/HighlightedText'
@@ -265,7 +265,7 @@ export function NotesPage({ lang }: { lang: Lang }) {
                 href={noteHref(lang, nextUp.id)}
                 className="streaming-btn streaming-btn--play"
               >
-                <Play className="h-4 w-4 fill-current" aria-hidden />
+                <Play className="h-4 w-4" solid aria-hidden />
                 {copy.play}
               </NotionLink>
             </div>
