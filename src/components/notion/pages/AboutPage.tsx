@@ -1,6 +1,7 @@
 'use client'
 
 import { BrandIcon } from '@/components/icons/BrandIcon'
+import { CollectionTiles } from '@/components/streaming/CollectionTiles'
 import { ContentRow } from '@/components/streaming/ContentRow'
 import { HeroCarousel } from '@/components/streaming/HeroCarousel'
 import { HubPills } from '@/components/streaming/HubPills'
@@ -17,6 +18,7 @@ import { notionPageBlocks } from '@/i18n/notion-blocks-content'
 import { aboutTemplateContent } from '@/i18n/portfolio-template'
 import { type Lang, translations } from '@/i18n/translations'
 import { pageHref, projectHref } from '@/lib/portfolio-route'
+import { projectPlayTarget } from '@/lib/project-shelves'
 import { AvailabilityBanner } from '../AvailabilityBanner'
 import { NotionLink } from '../NotionLink'
 
@@ -41,27 +43,40 @@ export function AboutPage({ lang }: { lang: Lang }) {
     string
   >
 
+  const playLabel = lang === 'sk' ? 'Prehrať' : 'Play'
+  const moreLabel = lang === 'sk' ? 'Viac info' : 'More Info'
+  const featuredPlay = featured ? projectPlayTarget(featured) : null
+
   const heroSlides = [
     {
       id: 'me',
       title: profile.name,
       description: `${t.profile.title} — ${t.profile.tagline}`,
-      ctaLabel: lang === 'sk' ? 'Pozrieť' : 'Watch',
-      ctaHref: featured ? projectHref(lang, featured.id) : pageHref(lang, 'contact'),
+      ctaLabel: playLabel,
+      ctaHref:
+        featuredPlay?.href ??
+        (featured ? projectHref(lang, featured.id) : pageHref(lang, 'contact')),
+      moreInfoHref: featured ? projectHref(lang, featured.id) : pageHref(lang, 'contact'),
+      moreInfoLabel: moreLabel,
       cover: pageCoverImages.about,
       badge: lang === 'sk' ? 'LIVE' : 'LIVE',
       meta: `${t.profile.title} · ${template.profileFacts.livesIn}`,
     },
-    ...projects.slice(0, 3).map((project) => ({
-      id: project.id,
-      title: project.name,
-      description: projectDescriptions[project.id] ?? project.tech,
-      ctaLabel: lang === 'sk' ? 'Pozrieť' : 'Watch',
-      ctaHref: projectHref(lang, project.id),
-      cover: getProjectCover(project.id) ?? pageCoverImages.projects,
-      badge: lang === 'sk' ? 'Nové' : 'New',
-      meta: project.tech.split(' · ').slice(0, 3).join(' · '),
-    })),
+    ...projects.slice(0, 3).map((project) => {
+      const play = projectPlayTarget(project)
+      return {
+        id: project.id,
+        title: project.name,
+        description: projectDescriptions[project.id] ?? project.tech,
+        ctaLabel: playLabel,
+        ctaHref: play?.href ?? projectHref(lang, project.id),
+        moreInfoHref: projectHref(lang, project.id),
+        moreInfoLabel: moreLabel,
+        cover: getProjectCover(project.id) ?? pageCoverImages.projects,
+        badge: lang === 'sk' ? 'Nové' : 'New',
+        meta: project.tech.split(' · ').slice(0, 3).join(' · '),
+      }
+    }),
   ]
 
   const skillChips = techCategories.flatMap((cat) =>
@@ -109,10 +124,14 @@ export function AboutPage({ lang }: { lang: Lang }) {
                 href={projectHref(lang, project.id)}
                 title={project.name}
                 subtitle={project.tech}
+                description={projectDescriptions[project.id] ?? project.tech}
                 cover={getProjectCover(project.id)}
                 projectId={project.id}
                 variant="poster"
                 badge={i === 0 ? (lang === 'sk' ? 'Nové' : 'New') : undefined}
+                liveUrl={project.liveUrl}
+                githubUrl={project.githubUrl}
+                lang={lang}
                 priority={i < 2}
               />
             ))}
@@ -120,19 +139,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
         </ScrollReveal>
 
         <ScrollReveal delay={60}>
-          <ContentRow title={lang === 'sk' ? 'Moje projekty' : 'My projects'}>
-            {projects.map((project) => (
-              <MediaCard
-                key={`land-${project.id}`}
-                href={projectHref(lang, project.id)}
-                title={project.name}
-                subtitle={projectDescriptions[project.id] ?? project.tech}
-                cover={getProjectCover(project.id)}
-                projectId={project.id}
-                variant="landscape"
-              />
-            ))}
-          </ContentRow>
+          <CollectionTiles lang={lang} />
         </ScrollReveal>
 
         <ScrollReveal delay={100}>

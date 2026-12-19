@@ -1,10 +1,12 @@
 'use client'
 
-import { ChevronLeft, ChevronRight, Play } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Info, Play } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { NotionLink } from '@/components/notion/NotionLink'
+import { ExternalLink } from '@/components/ui/ExternalLink'
 import type { PageCoverImage } from '@/data/page-covers'
 import { useSwipeCarousel } from '@/hooks/useSwipeCarousel'
+import { isHttpUrl } from '@/lib/links'
 import { cn } from '@/lib/utils'
 import { CoverImage, HERO_SIZES } from './CoverImage'
 
@@ -14,6 +16,8 @@ export type HeroSlide = {
   description: string
   ctaLabel: string
   ctaHref: string
+  moreInfoHref?: string
+  moreInfoLabel?: string
   cover: PageCoverImage
   badge?: string
   meta?: string
@@ -150,10 +154,36 @@ export function HeroCarousel({ slides, eyebrow }: HeroCarouselProps) {
           {active.meta ? <p className="streaming-hero__meta">{active.meta}</p> : null}
           <p className="streaming-hero__desc">{active.description}</p>
           <div className="mt-5 flex flex-wrap items-center gap-3">
-            <NotionLink href={active.ctaHref} className="streaming-btn streaming-btn--play">
-              <Play className="h-4 w-4 fill-current" aria-hidden />
-              {active.ctaLabel}
-            </NotionLink>
+            {isHttpUrl(active.ctaHref) ? (
+              <ExternalLink href={active.ctaHref} className="streaming-btn streaming-btn--play">
+                <Play className="h-4 w-4 fill-current" aria-hidden />
+                {active.ctaLabel}
+              </ExternalLink>
+            ) : (
+              <NotionLink href={active.ctaHref} className="streaming-btn streaming-btn--play">
+                <Play className="h-4 w-4 fill-current" aria-hidden />
+                {active.ctaLabel}
+              </NotionLink>
+            )}
+            {active.moreInfoHref ? (
+              isHttpUrl(active.moreInfoHref) ? (
+                <ExternalLink
+                  href={active.moreInfoHref}
+                  className="streaming-btn streaming-btn--ghost streaming-btn--more"
+                >
+                  <Info className="h-4 w-4" aria-hidden />
+                  {active.moreInfoLabel ?? 'More Info'}
+                </ExternalLink>
+              ) : (
+                <NotionLink
+                  href={active.moreInfoHref}
+                  className="streaming-btn streaming-btn--ghost streaming-btn--more"
+                >
+                  <Info className="h-4 w-4" aria-hidden />
+                  {active.moreInfoLabel ?? 'More Info'}
+                </NotionLink>
+              )
+            ) : null}
           </div>
         </div>
 

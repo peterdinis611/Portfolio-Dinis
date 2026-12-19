@@ -1,7 +1,9 @@
 'use client'
 
 import { ArrowUpRight, Search } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { usePathname, useRouter } from 'next/navigation'
+import { useEffect, useMemo, useState } from 'react'
+import { CollectionTiles } from '@/components/streaming/CollectionTiles'
 import { ContentRow } from '@/components/streaming/ContentRow'
 import { CoverImage, LANDSCAPE_SIZES } from '@/components/streaming/CoverImage'
 import { HubPills } from '@/components/streaming/HubPills'
@@ -9,9 +11,10 @@ import { MediaCard } from '@/components/streaming/MediaCard'
 import { ScrollReveal } from '@/components/streaming/ScrollReveal'
 import { ExternalLink } from '@/components/ui/ExternalLink'
 import { getProjectCover } from '@/data/page-covers'
-import { getProjectsForList, type Project, type ProjectListId, projects } from '@/data/portfolio'
+import { getProjectsForList, type ProjectListId, projects } from '@/data/portfolio'
 import { type Lang, translations } from '@/i18n/translations'
 import { projectHref } from '@/lib/portfolio-route'
+import { type ProjectShelf, projectMatchesShelf } from '@/lib/project-shelves'
 import { NotionLink } from '../NotionLink'
 import { getProjectListLabel } from '../nav'
 import { PageCtaPanel } from '../PageCtaPanel'
@@ -21,22 +24,15 @@ type ProjectsPageProps = {
   projectList?: ProjectListId
 }
 
-type ShelfFilter = 'all' | 'desktop' | 'web' | 'live'
+type ShelfFilter = 'all' | ProjectShelf
 
 function openPortfolioSearch() {
   window.dispatchEvent(new CustomEvent('portfolio:open-search'))
 }
 
-function isDesktop(project: Project) {
-  return /\bTauri\b/i.test(project.tech)
-}
-
-function isWeb(project: Project) {
-  return /\bNext\.js\b/i.test(project.tech)
-}
-
-function hasLive(project: Project) {
-  return Boolean(project.liveUrl)
+function parseShelf(value: string | null): ShelfFilter {
+  if (value === 'desktop' || value === 'web' || value === 'live') return value
+  return 'all'
 }
 
 export function ProjectsPage({ lang, projectList }: ProjectsPageProps) {
@@ -46,23 +42,32 @@ export function ProjectsPage({ lang, projectList }: ProjectsPageProps) {
   const descriptions = Object.fromEntries(
     translations[lang].projects.map((p) => [p.id, p.description]),
   ) as Record<string, string>
+  const router = useRouter()
+  const pathname = usePathname()
+  const [filter, setFilterState] = useState<ShelfFilter>('all')
 
-  const [filter, setFilter] = useState<ShelfFilter>('all')
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    if (pathname.includes('/projects')) {
+      setFilterState(parseShelf(params.get('shelf')))
+    }
+  }, [pathname])
+
+  const setFilter = (next: ShelfFilter) => {
+    setFilterState(next)
+    const params = new URLSearchParams(window.location.search)
+    if (next === 'all') params.delete('shelf')
+    else params.set('shelf', next)
+    const qs = params.toString()
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false })
+  }
 
   const featured = useMemo(() => items.find((p) => p.liveUrl) ?? items[0], [items])
   const featuredCover = featured ? getProjectCover(featured.id) : undefined
 
   const filtered = useMemo(() => {
-    switch (filter) {
-      case 'desktop':
-        return items.filter(isDesktop)
-      case 'web':
-        return items.filter(isWeb)
-      case 'live':
-        return items.filter(hasLive)
-      default:
-        return items
-    }
+    if (filter === 'all') return items
+    return items.filter((project) => projectMatchesShelf(project, filter))
   }, [filter, items])
 
   const searchPlaceholder =
@@ -120,6 +125,14 @@ export function ProjectsPage({ lang, projectList }: ProjectsPageProps) {
       </header>
 
       <div className="streaming-browse__body">
+        <ScrollReveal>
+          <CollectionTiles
+            lang={lang}
+            active={filter}
+            onSelect={(shelf) => setFilter(filter === shelf ? 'all' : shelf)}
+          />
+        </ScrollReveal>
+
         {featured && filter === 'all' ? (
           <ScrollReveal>
             <article className="streaming-featured">
@@ -185,10 +198,14 @@ export function ProjectsPage({ lang, projectList }: ProjectsPageProps) {
                   subtitle={
                     filter === 'all' ? (descriptions[project.id] ?? project.tech) : project.tech
                   }
+                  description={descriptions[project.id] ?? project.tech}
                   cover={getProjectCover(project.id)}
                   projectId={project.id}
                   variant="landscape"
                   showMeta
+                  liveUrl={project.liveUrl}
+                  githubUrl={project.githubUrl}
+                  lang={lang}
                   badge={
                     project.liveUrl
                       ? copy.live

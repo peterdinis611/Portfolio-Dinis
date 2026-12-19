@@ -3,7 +3,7 @@ import { projects } from '@/data/portfolio'
 import { ProjectDetailPage } from './ProjectDetailPage'
 
 const pageDecorator: Decorator = (Story) => (
-  <div className="mx-auto min-h-[100dvh] max-w-[720px] bg-[var(--editor-surface)] px-4 py-6 sm:px-8">
+  <div className="streaming-app min-h-[100dvh] bg-[#040714]">
     <Story />
   </div>
 )

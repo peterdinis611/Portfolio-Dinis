@@ -11,10 +11,12 @@ import { ScrollToTop } from '@/components/notion/ScrollToTop'
 import { PreloadScreen } from '@/components/PreloadScreen'
 import { SettingsContext } from '@/context/AppProviders'
 import { translations } from '@/i18n/translations'
+import { consumeContinueRestore, paneProgress, snapshotContinue } from '@/lib/continue-browsing'
 import type { Locale } from '@/lib/locale'
 import { swapLocalePath } from '@/lib/locale'
 import { type PortfolioRoute, parsePortfolioRoute, routeToPath } from '@/lib/portfolio-route'
 import { cn } from '@/lib/utils'
+import { ContinueBar } from './ContinueBar'
 import { StreamingRoutePending } from './StreamingRoutePending'
 import { StreamingSidebar } from './StreamingSidebar'
 import { StreamingSuspenseFallback } from './StreamingSuspenseFallback'
@@ -51,6 +53,7 @@ function StreamingShellInner({ locale, children }: StreamingShellProps) {
   const [errorResetKey, setErrorResetKey] = useState(0)
   const scrollPositions = useRef(new Map<string, number>())
   const isPopNavigation = useRef(false)
+  const lastProgress = useRef(0)
 
   useEffect(() => {
     const onPopState = () => {
@@ -67,14 +70,54 @@ function StreamingShellInner({ locale, children }: StreamingShellProps) {
     if (!pane) return
     const restore = isPopNavigation.current
     isPopNavigation.current = false
-    const y = restore ? (scrollPositions.current.get(pathname) ?? 0) : 0
-    requestAnimationFrame(() => {
-      pane.scrollTo({ top: y, behavior: 'auto' })
-    })
-    return () => {
-      scrollPositions.current.set(pathname, pane.scrollTop)
+    const continueProgress = consumeContinueRestore(pathname)
+    const y =
+      continueProgress != null
+        ? continueProgress * Math.max(0, pane.scrollHeight - pane.clientHeight)
+        : restore
+          ? (scrollPositions.current.get(pathname) ?? 0)
+          : 0
+    lastProgress.current = continueProgress ?? paneProgress(pane)
+    let tries = 0
+    let raf = 0
+    const applyScroll = () => {
+      const max = Math.max(0, pane.scrollHeight - pane.clientHeight)
+      if (continueProgress != null && max <= 0 && tries < 12) {
+        tries += 1
+        raf = window.requestAnimationFrame(applyScroll)
+        return
+      }
+      const nextY = continueProgress != null ? continueProgress * max : y
+      pane.scrollTo({ top: nextY, behavior: 'auto' })
+      lastProgress.current = continueProgress ?? paneProgress(pane)
+      snapshotContinue(pathname, locale, lastProgress.current)
     }
-  }, [pathname])
+    raf = window.requestAnimationFrame(applyScroll)
+    return () => {
+      window.cancelAnimationFrame(raf)
+      scrollPositions.current.set(pathname, pane.scrollTop)
+      snapshotContinue(pathname, locale, lastProgress.current)
+    }
+  }, [pathname, locale])
+
+  useEffect(() => {
+    const pane = document.getElementById('main-content')
+    if (!pane) return
+    let frame = 0
+    const onScroll = () => {
+      if (frame) return
+      frame = window.requestAnimationFrame(() => {
+        frame = 0
+        lastProgress.current = paneProgress(pane)
+        snapshotContinue(pathname, locale, lastProgress.current)
+      })
+    }
+    pane.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      pane.removeEventListener('scroll', onScroll)
+      if (frame) window.cancelAnimationFrame(frame)
+    }
+  }, [pathname, locale])
 
   useEffect(() => {
     if (typeof window === 'undefined') return
@@ -173,6 +216,7 @@ function StreamingShellInner({ locale, children }: StreamingShellProps) {
         aria-label={ui.notionMain}
         aria-busy={showSpinner || undefined}
       >
+        {parsePortfolioRoute(pathname).page === 'about' ? <ContinueBar lang={locale} /> : null}
         {mainContent}
         <StreamingRoutePending lang={locale} active={showSpinner} />
         <ScrollToTop lang={locale} className="left-4 z-20 sm:left-6" />

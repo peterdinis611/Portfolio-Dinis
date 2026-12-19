@@ -8,6 +8,7 @@ import { getNoteCover } from '@/data/page-covers'
 import type { Lang } from '@/i18n/translations'
 import { translations } from '@/i18n/translations'
 import { extractNoteToc } from '@/lib/note-blocks'
+import { formatEpisodeCode, getNextEpisode } from '@/lib/note-episodes'
 import { getAdjacentNotes, noteHref, pageHref } from '@/lib/portfolio-route'
 import { BackLink, PageShell, PageTitle, TagList } from '../blocks'
 import { MotionSection } from '../motion'
@@ -50,6 +51,9 @@ export function NoteDetailPage({ lang, noteId }: { lang: Lang; noteId: string })
   const { prev, next } = getAdjacentNotes(noteId)
   const related = getRelatedNotes(noteId, 3)
   const cover = getNoteCover(note.cover)
+  const nextEpisode = getNextEpisode(noteId)
+  const episode = formatEpisodeCode(noteId)
+  const nextUpLabel = lang === 'sk' ? 'Next up' : 'Next up'
 
   const absoluteShareUrl = () => {
     const hash = window.location.hash.replace(/^#/, '')
@@ -90,6 +94,11 @@ export function NoteDetailPage({ lang, noteId }: { lang: Lang; noteId: string })
 
       <MotionSection>
         <BackLink href={pageHref(lang, 'notes')}>{ui.notesBack}</BackLink>
+        <p className="streaming-episode-kicker">
+          {episode}
+          <span aria-hidden> · </span>
+          {ui.notesReading.replace('{min}', String(note.readingMinutes))}
+        </p>
         <PageTitle
           icon={note.icon}
           meta={
@@ -141,6 +150,24 @@ export function NoteDetailPage({ lang, noteId }: { lang: Lang; noteId: string })
           </aside>
         </div>
       </MotionSection>
+
+      {nextEpisode ? (
+        <MotionSection delay={0.06} className="mt-10">
+          <a
+            href={noteHref(lang, nextEpisode.id)}
+            className="streaming-nextup streaming-nextup--compact"
+          >
+            <div className="streaming-nextup__copy">
+              <span className="streaming-featured__badge">{nextUpLabel}</span>
+              <p className="streaming-nextup__code">{formatEpisodeCode(nextEpisode.id)}</p>
+              <h2 className="streaming-featured__title">{nextEpisode.title[lang]}</h2>
+              <p className="streaming-featured__tech">
+                {ui.notesReading.replace('{min}', String(nextEpisode.readingMinutes))}
+              </p>
+            </div>
+          </a>
+        </MotionSection>
+      ) : null}
 
       {related.length > 0 ? (
         <MotionSection delay={0.07} className="mt-10 border-t border-border pt-6">

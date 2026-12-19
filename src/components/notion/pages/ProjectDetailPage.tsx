@@ -1,72 +1,25 @@
-import { ArrowLeft, ArrowRight } from 'lucide-react'
-import { type Project, projects } from '@/data/portfolio'
+'use client'
+
+import { ArrowUpRight, Info, Play } from 'lucide-react'
+import { BrandIcon } from '@/components/icons/BrandIcon'
+import { ContentRow } from '@/components/streaming/ContentRow'
+import { CoverImage, HERO_SIZES } from '@/components/streaming/CoverImage'
+import { MediaCard } from '@/components/streaming/MediaCard'
+import { ExternalLink } from '@/components/ui/ExternalLink'
+import { getProjectCover, pageCoverImages } from '@/data/page-covers'
+import { projects } from '@/data/portfolio'
 import { projectMeta, projectPageUi } from '@/i18n/portfolio-template'
 import { type Lang, translations } from '@/i18n/translations'
-import { getAdjacentProjects, pageHref, projectHref } from '@/lib/portfolio-route'
-import { cn } from '@/lib/utils'
-import {
-  BackLink,
-  BlockDivider,
-  BlockText,
-  PageShell,
-  PageTitle,
-  PropertyRow,
-  PropertyTable,
-  TagList,
-} from '../blocks'
-import { MotionSection } from '../motion'
-import { BlockBookmark } from '../notion-blocks'
-import { PageCover } from '../PageCover'
+import { pageHref, projectHref } from '@/lib/portfolio-route'
+import { moreLikeThis, projectGenres, projectPlayTarget } from '@/lib/project-shelves'
 import { NotionLink } from '../NotionLink'
 import { PageCtaPanel } from '../PageCtaPanel'
-import { ProjectIcon } from '../ProjectIcon'
 
-function AdjacentProjectLink({
-  lang,
-  project,
-  label,
-  direction,
-}: {
-  lang: Lang
-  project: Project
-  label: string
-  direction: 'prev' | 'next'
-}) {
-  const isNext = direction === 'next'
-
-  return (
-    <NotionLink
-      href={projectHref(lang, project.id)}
-      className={cn(
-        'group notion-adjacent flex w-full min-w-0 items-center gap-3 rounded-[10px] border border-[rgba(55,53,47,0.1)] px-4 py-3.5 dark:border-[rgba(255,255,255,0.1)]',
-        isNext && 'flex-row-reverse text-right',
-      )}
-    >
-      <span
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[rgba(55,53,47,0.06)] text-muted-foreground transition-[background-color,color,transform] duration-250 group-hover:scale-105 group-hover:bg-[color-mix(in_srgb,var(--primary)_14%,transparent)] group-hover:text-[var(--primary)] dark:bg-[rgba(255,255,255,0.06)]"
-        aria-hidden
-      >
-        {isNext ? (
-          <ArrowRight className="h-4 w-4" strokeWidth={2} />
-        ) : (
-          <ArrowLeft className="h-4 w-4" strokeWidth={2} />
-        )}
-      </span>
-      <span className="min-w-0 flex-1 overflow-hidden">
-        <span className="block text-[12px] text-muted-foreground">{label}</span>
-        <span
-          className={cn(
-            'mt-1 flex min-w-0 items-center gap-2 text-[15px] font-medium text-foreground',
-            isNext && 'justify-end',
-          )}
-        >
-          {!isNext ? <ProjectIcon projectId={project.id} size="xs" /> : null}
-          <span className="truncate">{project.name}</span>
-          {isNext ? <ProjectIcon projectId={project.id} size="xs" /> : null}
-        </span>
-      </span>
-    </NotionLink>
-  )
+function scrollToDetails() {
+  const pane = document.getElementById('main-content')
+  const target = document.getElementById('title-details')
+  if (!pane || !target) return
+  pane.scrollTo({ top: Math.max(0, target.offsetTop - 72), behavior: 'smooth' })
 }
 
 export function ProjectDetailPage({ lang, projectId }: { lang: Lang; projectId: string }) {
@@ -74,110 +27,159 @@ export function ProjectDetailPage({ lang, projectId }: { lang: Lang; projectId: 
   const meta = projectMeta[lang][projectId]
   const pageUi = projectPageUi[lang]
   const description = translations[lang].projects.find((p) => p.id === projectId)?.description
+  const descriptions = Object.fromEntries(
+    translations[lang].projects.map((p) => [p.id, p.description]),
+  ) as Record<string, string>
 
   if (!project || !meta) {
     return (
-      <PageShell>
-        <BackLink href={pageHref(lang, 'projects')}>{pageUi.backToProjects}</BackLink>
-        <BlockText>Project not found.</BlockText>
-      </PageShell>
+      <div className="streaming-title streaming-title--empty">
+        <NotionLink href={pageHref(lang, 'projects')} className="streaming-title__back">
+          {pageUi.backToProjects}
+        </NotionLink>
+        <p>Project not found.</p>
+      </div>
     )
   }
 
-  const { prev, next } = getAdjacentProjects(projectId)
-  const tools = project.tech.split(' · ').map((tag) => tag.trim())
+  const cover = getProjectCover(projectId) ?? pageCoverImages.projects
+  const play = projectPlayTarget(project)
+  const genres = projectGenres(project)
+  const similar = moreLikeThis(project, projects)
+  const copy = {
+    play: lang === 'sk' ? 'Prehrať' : 'Play',
+    more: lang === 'sk' ? 'Viac info' : 'More Info',
+    like: lang === 'sk' ? 'Podobné tituly' : 'More like this',
+    about: lang === 'sk' ? 'O titule' : 'About this title',
+  }
 
   return (
-    <PageShell cover={<PageCover projectId={projectId} />}>
-      <MotionSection>
-        <BackLink href={pageHref(lang, 'projects')}>{pageUi.backToProjects}</BackLink>
-        <PageTitle
-          icon={<ProjectIcon projectId={projectId} size="lg" />}
-          meta={
-            <span className="inline-flex rounded-[3px] bg-[rgba(24,116,122,0.16)] px-1.5 py-0.5 text-[12px] font-medium text-[#18747a] dark:text-[#7ec8cf]">
-              {meta.type}
-            </span>
-          }
+    <div className="streaming-title">
+      <section className="streaming-title__hero" aria-labelledby="title-heading">
+        <CoverImage
+          cover={cover}
+          className="streaming-title__backdrop"
+          sizes={HERO_SIZES}
+          priority
+        />
+        <div className="streaming-title__veil" aria-hidden />
+        <div className="streaming-title__hero-copy">
+          <NotionLink href={pageHref(lang, 'projects')} className="streaming-title__back">
+            {pageUi.backToProjects}
+          </NotionLink>
+          <p className="streaming-title__kicker">{meta.type}</p>
+          <h1 id="title-heading" className="streaming-title__heading">
+            {project.name}
+          </h1>
+          <p className="streaming-title__meta">
+            {meta.date ? `${meta.date} · ` : null}
+            {genres.slice(0, 3).join(' · ')}
+          </p>
+          {description ? <p className="streaming-title__logline">{description}</p> : null}
+          <ul className="streaming-title__genres" aria-label={pageUi.toolsUsed}>
+            {genres.map((genre) => (
+              <li key={genre} className="streaming-title__genre">
+                {genre}
+              </li>
+            ))}
+          </ul>
+          <div className="streaming-title__actions">
+            {play ? (
+              <ExternalLink href={play.href} className="streaming-btn streaming-btn--play">
+                <Play className="h-4 w-4 fill-current" aria-hidden />
+                {copy.play}
+              </ExternalLink>
+            ) : (
+              <NotionLink
+                href={pageHref(lang, 'contact')}
+                className="streaming-btn streaming-btn--play"
+              >
+                <Play className="h-4 w-4 fill-current" aria-hidden />
+                {copy.play}
+              </NotionLink>
+            )}
+            <button
+              type="button"
+              className="streaming-btn streaming-btn--ghost streaming-btn--more"
+              onClick={scrollToDetails}
+            >
+              <Info className="h-4 w-4" aria-hidden />
+              {copy.more}
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div className="streaming-title__body">
+        <section
+          id="title-details"
+          className="streaming-title__details"
+          aria-labelledby="title-about"
         >
-          {project.name}
-        </PageTitle>
-      </MotionSection>
-
-      <MotionSection delay={0.05}>
-        <PropertyTable>
-          <PropertyRow label={pageUi.projectType}>{meta.type}</PropertyRow>
-          {meta.date ? <PropertyRow label={pageUi.date}>{meta.date}</PropertyRow> : null}
-          <PropertyRow label={pageUi.toolsUsed}>
-            <TagList tags={tools} />
-          </PropertyRow>
-        </PropertyTable>
-      </MotionSection>
-
-      {description ? (
-        <MotionSection delay={0.07}>
-          <BlockText>{description}</BlockText>
-        </MotionSection>
-      ) : null}
-
-      {(project.githubUrl || project.liveUrl) && (
-        <MotionSection delay={0.09} className="mt-4">
-          <div className="flex flex-col gap-1.5 sm:flex-row sm:flex-wrap">
-            {project.liveUrl ? (
-              <div className="min-w-0 flex-1">
-                <BlockBookmark
-                  href={project.liveUrl}
-                  title={pageUi.liveDemo}
-                  description={project.name}
-                  external
-                />
+          <h2 id="title-about" className="streaming-section-title">
+            {copy.about}
+          </h2>
+          {description ? <p className="streaming-title__about">{description}</p> : null}
+          <dl className="streaming-title__facts">
+            <div>
+              <dt>{pageUi.projectType}</dt>
+              <dd>{meta.type}</dd>
+            </div>
+            {meta.date ? (
+              <div>
+                <dt>{pageUi.date}</dt>
+                <dd>{meta.date}</dd>
               </div>
+            ) : null}
+            <div>
+              <dt>{pageUi.toolsUsed}</dt>
+              <dd>{project.tech}</dd>
+            </div>
+          </dl>
+          <div className="streaming-title__links">
+            {project.liveUrl ? (
+              <ExternalLink href={project.liveUrl} className="streaming-btn streaming-btn--ghost">
+                {pageUi.liveDemo}
+                <ArrowUpRight className="h-4 w-4" aria-hidden />
+              </ExternalLink>
             ) : null}
             {project.githubUrl ? (
-              <div className="min-w-0 flex-1">
-                <BlockBookmark
-                  href={project.githubUrl}
-                  title={pageUi.sourceCode}
-                  description={project.name}
-                  external
-                />
-              </div>
+              <ExternalLink
+                href={project.githubUrl}
+                className="streaming-btn streaming-btn--ghost inline-flex items-center gap-2"
+              >
+                <BrandIcon slug="github" size={16} label="GitHub" theme="dark" />
+                GitHub
+              </ExternalLink>
             ) : null}
           </div>
-        </MotionSection>
-      )}
+        </section>
 
-      {(prev || next) && (
-        <MotionSection delay={0.12} className="mt-10">
-          <BlockDivider />
-          <nav
-            className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2"
-            aria-label={pageUi.nextProject}
-          >
-            {prev ? (
-              <AdjacentProjectLink
+        {similar.length > 0 ? (
+          <ContentRow title={copy.like} autoPlay={similar.length > 3}>
+            {similar.map((item) => (
+              <MediaCard
+                key={item.id}
+                href={projectHref(lang, item.id)}
+                title={item.name}
+                subtitle={item.tech}
+                description={descriptions[item.id] ?? item.tech}
+                cover={getProjectCover(item.id)}
+                projectId={item.id}
+                variant="landscape"
+                liveUrl={item.liveUrl}
+                githubUrl={item.githubUrl}
                 lang={lang}
-                project={prev}
-                label={pageUi.previousProject}
-                direction="prev"
               />
-            ) : (
-              <span className="hidden sm:block" aria-hidden />
-            )}
-            {next ? (
-              <AdjacentProjectLink
-                lang={lang}
-                project={next}
-                label={pageUi.nextProject}
-                direction="next"
-              />
-            ) : null}
-          </nav>
-        </MotionSection>
-      )}
+            ))}
+          </ContentRow>
+        ) : null}
 
-      <MotionSection delay={0.14} className="mt-10">
-        <PageCtaPanel lang={lang} />
-      </MotionSection>
-    </PageShell>
+        <div className="px-4 sm:px-6 lg:px-10">
+          <PageCtaPanel lang={lang} />
+        </div>
+        <div className="h-12" aria-hidden />
+      </div>
+    </div>
   )
 }
