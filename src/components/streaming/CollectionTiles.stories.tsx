@@ -8,7 +8,7 @@ const meta = {
   args: { lang: 'en' },
   decorators: [
     (Story) => (
-      <div className="streaming-app bg-background p-6">
+      <div className="streaming-app" style={{ background: 'var(--background)', padding: '1.5rem' }}>
         <Story />
       </div>
     ),

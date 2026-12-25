@@ -20,6 +20,8 @@ import type { PageCoverImage } from '@/data/page-covers'
 import type { Lang } from '@/i18n/translations'
 import { isHttpUrl } from '@/lib/links'
 import { cn } from '@/lib/utils'
+import { sx } from '@/lib/sx'
+import { shared } from '@/styles/shared.stylex'
 import { CoverImage, LANDSCAPE_SIZES, POSTER_SIZES } from './CoverImage'
 
 const PREVIEW_DELAY_MS = 400
@@ -229,7 +231,7 @@ export function MediaCard({
                     href={href}
                     className="streaming-preview__btn streaming-preview__btn--play"
                   >
-                    <Play className="h-3.5 w-3.5" solid aria-hidden />
+                    <Play {...sx(shared.iconXs)} solid aria-hidden />
                     {copy.open}
                   </NotionLink>
                   {liveUrl && isHttpUrl(liveUrl) ? (
@@ -238,7 +240,7 @@ export function MediaCard({
                       className="streaming-preview__btn streaming-preview__btn--ghost"
                     >
                       {copy.live}
-                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+                      <ArrowUpRight {...sx(shared.iconXs)} aria-hidden />
                     </ExternalLink>
                   ) : null}
                   {githubUrl ? (

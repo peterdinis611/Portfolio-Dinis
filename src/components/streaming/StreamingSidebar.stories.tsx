@@ -12,7 +12,10 @@ const meta = {
   },
   decorators: [
     (Story) => (
-      <div className="streaming-app flex h-[100dvh] bg-background">
+      <div
+        className="streaming-app"
+        style={{ display: 'flex', height: '100dvh', background: 'var(--background)' }}
+      >
         <Story />
       </div>
     ),

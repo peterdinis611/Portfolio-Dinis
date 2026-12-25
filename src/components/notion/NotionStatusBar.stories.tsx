@@ -1,6 +1,19 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import * as stylex from '@stylexjs/stylex'
 import type { PortfolioRoute } from '@/lib/portfolio-route'
+import { sx } from '@/lib/sx'
+import { colors } from '@/styles/tokens.stylex'
 import { NotionStatusBar } from './NotionStatusBar'
+
+const styles = stylex.create({
+  frame: {
+    width: '100%',
+    maxWidth: '48rem',
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: colors.border,
+  },
+})
 
 const meta = {
   title: 'Notion/Legacy/StatusBar',
@@ -15,7 +28,7 @@ const meta = {
   },
   decorators: [
     (Story) => (
-      <div className="w-full max-w-3xl border border-border">
+      <div {...sx(styles.frame)}>
         <Story />
       </div>
     ),

@@ -1,5 +1,6 @@
 'use client'
 
+import * as stylex from '@stylexjs/stylex'
 import { useEffect, useState } from 'react'
 import { Check, Link2, Share2 } from '@/components/icons/pulso'
 import { useToast } from '@/components/ui/Toast'
@@ -10,6 +11,9 @@ import { translations } from '@/i18n/translations'
 import { extractNoteToc } from '@/lib/note-blocks'
 import { formatEpisodeCode, getNextEpisode } from '@/lib/note-episodes'
 import { getAdjacentNotes, noteHref, pageHref } from '@/lib/portfolio-route'
+import { sx } from '@/lib/sx'
+import { shared } from '@/styles/shared.stylex'
+import { colors } from '@/styles/tokens.stylex'
 import { BackLink, PageShell, PageTitle, TagList } from '../blocks'
 import { MotionSection } from '../motion'
 import { NoteBody } from '../notes/NoteBody'
@@ -17,6 +21,198 @@ import { NoteReadingProgress } from '../notes/NoteReadingProgress'
 import { NoteToc } from '../notes/NoteToc'
 import { PageCover } from '../PageCover'
 import { NotFoundPage } from './NotFoundPage'
+
+const styles = stylex.create({
+  meta: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: '0.5rem',
+    fontSize: 12,
+    color: colors.mutedForeground,
+  },
+  actions: {
+    marginTop: '0.75rem',
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: '0.5rem',
+  },
+  actionGroup: {
+    display: 'flex',
+    width: '100%',
+    alignItems: 'center',
+    gap: '0.375rem',
+    '@media (min-width: 640px)': {
+      marginLeft: 'auto',
+      width: 'auto',
+    },
+  },
+  actionBtn: {
+    display: 'inline-flex',
+    height: '2rem',
+    alignItems: 'center',
+    gap: '0.375rem',
+    borderRadius: 6,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: colors.border,
+    paddingInline: '0.625rem',
+    fontSize: 12,
+    fontWeight: 500,
+    color: {
+      default: colors.mutedForeground,
+      ':hover': colors.foreground,
+    },
+    backgroundColor: {
+      default: 'transparent',
+      ':hover': colors.muted,
+    },
+    transitionProperty: 'color, background-color',
+    transitionDuration: '150ms',
+  },
+  bodySection: {
+    marginTop: '1.5rem',
+  },
+  tocMobile: {
+    marginBottom: '1.5rem',
+    '@media (min-width: 1024px)': {
+      display: 'none',
+    },
+  },
+  layout: {
+    display: 'grid',
+    gap: '2rem',
+    '@media (min-width: 1024px)': {
+      gridTemplateColumns: 'minmax(0,1fr) 220px',
+    },
+  },
+  bodyMax: {
+    maxWidth: '42rem',
+  },
+  tocAside: {
+    display: 'none',
+    '@media (min-width: 1024px)': {
+      display: 'block',
+    },
+  },
+  sticky: {
+    position: 'sticky',
+    top: '1rem',
+  },
+  nextSection: {
+    marginTop: '2.5rem',
+  },
+  relatedSection: {
+    marginTop: '2.5rem',
+    borderTopWidth: 1,
+    borderTopStyle: 'solid',
+    borderTopColor: colors.border,
+    paddingTop: '1.5rem',
+  },
+  relatedTitle: {
+    marginBottom: '0.75rem',
+    fontSize: 13,
+    fontWeight: 600,
+    letterSpacing: '0.025em',
+    color: colors.mutedForeground,
+    textTransform: 'uppercase',
+  },
+  relatedGrid: {
+    display: 'grid',
+    gap: '0.5rem',
+    '@media (min-width: 640px)': {
+      gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+    },
+  },
+  relatedCard: {
+    display: 'flex',
+    height: '100%',
+    flexDirection: 'column',
+    borderRadius: 10,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: {
+      default: colors.border,
+      ':hover': 'color-mix(in srgb, var(--primary) 40%, transparent)',
+    },
+    paddingInline: '0.75rem',
+    paddingBlock: '0.75rem',
+    transitionProperty: 'border-color',
+    transitionDuration: '150ms',
+  },
+  relatedIcon: {
+    marginBottom: '0.5rem',
+    fontSize: 18,
+  },
+  relatedName: {
+    display: '-webkit-box',
+    overflow: 'hidden',
+    WebkitBoxOrient: 'vertical',
+    WebkitLineClamp: 2,
+    fontSize: 13,
+    fontWeight: 500,
+    color: {
+      default: colors.foreground,
+      [stylex.when.ancestor(':hover')]: 'var(--link)',
+    },
+  },
+  relatedMeta: {
+    marginTop: '0.25rem',
+    fontSize: 11,
+    color: colors.mutedForeground,
+  },
+  pager: {
+    marginTop: '2rem',
+    display: 'grid',
+    gap: '0.75rem',
+    borderTopWidth: 1,
+    borderTopStyle: 'solid',
+    borderTopColor: colors.border,
+    paddingTop: '1.5rem',
+    '@media (min-width: 640px)': {
+      gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+    },
+  },
+  pagerLink: {
+    borderRadius: 8,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: {
+      default: colors.border,
+      ':hover': 'color-mix(in srgb, var(--primary) 40%, transparent)',
+    },
+    paddingInline: '0.875rem',
+    paddingBlock: '0.75rem',
+    fontSize: 13,
+    color: {
+      default: colors.mutedForeground,
+      ':hover': colors.foreground,
+    },
+    transitionProperty: 'color, border-color',
+    transitionDuration: '150ms',
+  },
+  pagerNext: {
+    textAlign: 'right',
+  },
+  pagerLabel: {
+    marginBottom: '0.25rem',
+    display: 'block',
+    fontSize: 11,
+    fontWeight: 500,
+    letterSpacing: '0.025em',
+    textTransform: 'uppercase',
+    opacity: 0.7,
+  },
+  pagerTitle: {
+    display: '-webkit-box',
+    overflow: 'hidden',
+    WebkitBoxOrient: 'vertical',
+    WebkitLineClamp: 2,
+    fontWeight: 500,
+    color: colors.foreground,
+  },
+})
 
 function notePathUrl(lang: Lang, noteId: string, hash?: string) {
   const path = noteHref(lang, noteId)
@@ -102,7 +298,7 @@ export function NoteDetailPage({ lang, noteId }: { lang: Lang; noteId: string })
         <PageTitle
           icon={note.icon}
           meta={
-            <span className="flex flex-wrap items-center gap-2 text-[12px] text-muted-foreground">
+            <span {...sx(styles.meta)}>
               <time dateTime={note.date}>{note.date}</time>
               <span aria-hidden>·</span>
               <span>{ui.notesReading.replace('{min}', String(note.readingMinutes))}</span>
@@ -114,37 +310,29 @@ export function NoteDetailPage({ lang, noteId }: { lang: Lang; noteId: string })
         >
           {note.title[lang]}
         </PageTitle>
-        <div className="mt-3 flex flex-wrap items-center gap-2">
+        <div {...sx(styles.actions)}>
           <TagList tags={note.tags} />
-          <div className="flex w-full items-center gap-1.5 sm:ml-auto sm:w-auto">
-            <button
-              type="button"
-              onClick={() => void copyLink()}
-              className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-border px-2.5 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-            >
-              {copied ? <Check className="h-3.5 w-3.5" /> : <Link2 className="h-3.5 w-3.5" />}
+          <div {...sx(styles.actionGroup)}>
+            <button type="button" onClick={() => void copyLink()} {...sx(styles.actionBtn)}>
+              {copied ? <Check {...sx(shared.iconXs)} /> : <Link2 {...sx(shared.iconXs)} />}
               {ui.notesCopyLink}
             </button>
-            <button
-              type="button"
-              onClick={() => void share()}
-              className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-border px-2.5 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-            >
-              <Share2 className="h-3.5 w-3.5" />
+            <button type="button" onClick={() => void share()} {...sx(styles.actionBtn)}>
+              <Share2 {...sx(shared.iconXs)} />
               {ui.notesShare}
             </button>
           </div>
         </div>
       </MotionSection>
 
-      <MotionSection delay={0.05} className="mt-6">
-        <div className="mb-6 lg:hidden">
+      <MotionSection delay={0.05} className={sx(styles.bodySection).className}>
+        <div {...sx(styles.tocMobile)}>
           <NoteToc items={toc} title={ui.notesToc} />
         </div>
-        <div className="note-layout grid gap-8 lg:grid-cols-[minmax(0,1fr)_220px]">
-          <NoteBody blocks={blocks} className="max-w-2xl" />
-          <aside className="hidden lg:block">
-            <div className="sticky top-4">
+        <div {...sx(styles.layout, 'note-layout')}>
+          <NoteBody blocks={blocks} className={sx(styles.bodyMax).className} />
+          <aside {...sx(styles.tocAside)}>
+            <div {...sx(styles.sticky)}>
               <NoteToc items={toc} title={ui.notesToc} />
             </div>
           </aside>
@@ -152,7 +340,7 @@ export function NoteDetailPage({ lang, noteId }: { lang: Lang; noteId: string })
       </MotionSection>
 
       {nextEpisode ? (
-        <MotionSection delay={0.06} className="mt-10">
+        <MotionSection delay={0.06} className={sx(styles.nextSection).className}>
           <a
             href={noteHref(lang, nextEpisode.id)}
             className="streaming-nextup streaming-nextup--compact"
@@ -170,24 +358,20 @@ export function NoteDetailPage({ lang, noteId }: { lang: Lang; noteId: string })
       ) : null}
 
       {related.length > 0 ? (
-        <MotionSection delay={0.07} className="mt-10 border-t border-border pt-6">
-          <h2 className="mb-3 text-[13px] font-semibold tracking-wide text-muted-foreground uppercase">
-            {ui.notesRelated}
-          </h2>
-          <ul className="grid gap-2 sm:grid-cols-3">
+        <MotionSection delay={0.07} className={sx(styles.relatedSection).className}>
+          <h2 {...sx(styles.relatedTitle)}>{ui.notesRelated}</h2>
+          <ul {...sx(styles.relatedGrid)}>
             {related.map((item) => (
               <li key={item.id}>
                 <a
                   href={noteHref(lang, item.id)}
-                  className="group flex h-full flex-col rounded-[10px] border border-border px-3 py-3 transition-colors hover:border-[color-mix(in_srgb,var(--primary)_40%,transparent)]"
+                  {...sx(styles.relatedCard, stylex.defaultMarker())}
                 >
-                  <span className="mb-2 text-[18px]" aria-hidden>
+                  <span {...sx(styles.relatedIcon)} aria-hidden>
                     {item.icon}
                   </span>
-                  <span className="line-clamp-2 text-[13px] font-medium text-foreground group-hover:text-[var(--link)]">
-                    {item.title[lang]}
-                  </span>
-                  <span className="mt-1 text-[11px] text-muted-foreground">
+                  <span {...sx(styles.relatedName)}>{item.title[lang]}</span>
+                  <span {...sx(styles.relatedMeta)}>
                     {ui.notesReading.replace('{min}', String(item.readingMinutes))}
                   </span>
                 </a>
@@ -198,32 +382,19 @@ export function NoteDetailPage({ lang, noteId }: { lang: Lang; noteId: string })
       ) : null}
 
       {(prev || next) && (
-        <MotionSection
-          delay={0.08}
-          className="mt-8 grid gap-3 border-t border-border pt-6 sm:grid-cols-2"
-        >
+        <MotionSection delay={0.08} className={sx(styles.pager).className}>
           {prev ? (
-            <a
-              href={noteHref(lang, prev.id)}
-              className="rounded-[8px] border border-border px-3.5 py-3 text-[13px] text-muted-foreground transition-colors hover:border-[color-mix(in_srgb,var(--primary)_40%,transparent)] hover:text-foreground"
-            >
-              <span className="mb-1 block text-[11px] font-medium tracking-wide uppercase opacity-70">
-                ← {ui.notesPrev}
-              </span>
-              <span className="line-clamp-2 font-medium text-foreground">{prev.title[lang]}</span>
+            <a href={noteHref(lang, prev.id)} {...sx(styles.pagerLink)}>
+              <span {...sx(styles.pagerLabel)}>← {ui.notesPrev}</span>
+              <span {...sx(styles.pagerTitle)}>{prev.title[lang]}</span>
             </a>
           ) : (
             <span />
           )}
           {next ? (
-            <a
-              href={noteHref(lang, next.id)}
-              className="rounded-[8px] border border-border px-3.5 py-3 text-right text-[13px] text-muted-foreground transition-colors hover:border-[color-mix(in_srgb,var(--primary)_40%,transparent)] hover:text-foreground"
-            >
-              <span className="mb-1 block text-[11px] font-medium tracking-wide uppercase opacity-70">
-                {ui.notesNext} →
-              </span>
-              <span className="line-clamp-2 font-medium text-foreground">{next.title[lang]}</span>
+            <a href={noteHref(lang, next.id)} {...sx(styles.pagerLink, styles.pagerNext)}>
+              <span {...sx(styles.pagerLabel)}>{ui.notesNext} →</span>
+              <span {...sx(styles.pagerTitle)}>{next.title[lang]}</span>
             </a>
           ) : null}
         </MotionSection>

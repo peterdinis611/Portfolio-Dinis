@@ -1,5 +1,27 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import * as stylex from '@stylexjs/stylex'
+import { sx } from '@/lib/sx'
+import { colors } from '@/styles/tokens.stylex'
 import { ProjectIcon } from './ProjectIcon'
+
+const styles = stylex.create({
+  row: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'flex-end',
+    gap: '0.75rem',
+  },
+  item: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    gap: '0.375rem',
+  },
+  label: {
+    fontSize: 11,
+    color: colors.mutedForeground,
+  },
+})
 
 const meta = {
   title: 'Notion/ProjectIcon',
@@ -31,13 +53,11 @@ export const Large: Story = {
 
 export const AllProjects: Story = {
   render: () => (
-    <div className="flex flex-wrap items-end gap-3">
-      {(
-        ['scribe-notes', 'boom-scope', 'pulse-apiclient', 'spst-kniznica'] as const
-      ).map((id) => (
-        <div key={id} className="flex flex-col items-center gap-1.5">
+    <div {...sx(styles.row)}>
+      {(['scribe-notes', 'boom-scope', 'pulse-apiclient', 'spst-kniznica'] as const).map((id) => (
+        <div key={id} {...sx(styles.item)}>
           <ProjectIcon projectId={id} size="md" />
-          <span className="text-[11px] text-muted-foreground">{id}</span>
+          <span {...sx(styles.label)}>{id}</span>
         </div>
       ))}
     </div>

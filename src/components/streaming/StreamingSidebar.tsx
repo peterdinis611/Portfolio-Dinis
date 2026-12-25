@@ -29,6 +29,102 @@ import type { Locale } from '@/lib/locale'
 import { swapLocalePath } from '@/lib/locale'
 import { pageHref, parsePortfolioRoute } from '@/lib/portfolio-route'
 import { cn } from '@/lib/utils'
+import * as stylex from '@stylexjs/stylex'
+import { sx } from '@/lib/sx'
+import { shared } from '@/styles/shared.stylex'
+
+const styles = stylex.create({
+  drawerList: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '0.25rem',
+  },
+  drawerLink: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '0.75rem',
+    borderRadius: '0.75rem',
+    paddingInline: '0.75rem',
+    paddingBlock: '0.625rem',
+    fontSize: 15,
+    color: {
+      default: 'rgba(255,255,255,0.85)',
+      ':hover': '#fff',
+    },
+    backgroundColor: {
+      default: 'transparent',
+      ':hover': 'rgba(255,255,255,0.1)',
+    },
+  },
+  drawerSearch: {
+    marginTop: '0.75rem',
+    display: 'flex',
+    width: '100%',
+    alignItems: 'center',
+    gap: '0.75rem',
+    borderRadius: '0.75rem',
+    paddingInline: '0.75rem',
+    paddingBlock: '0.625rem',
+    fontSize: 15,
+    color: 'rgba(255,255,255,0.85)',
+    backgroundColor: {
+      default: 'transparent',
+      ':hover': 'rgba(255,255,255,0.1)',
+    },
+  },
+  langs: {
+    marginTop: '1rem',
+    display: 'flex',
+    alignItems: 'center',
+    gap: '0.5rem',
+    borderWidth: 0,
+    padding: 0,
+  },
+  lang: {
+    borderRadius: 999,
+    paddingInline: '0.875rem',
+    paddingBlock: '0.375rem',
+    fontSize: 12,
+    fontWeight: 700,
+    textTransform: 'uppercase',
+    letterSpacing: '0.05em',
+  },
+  langIdle: {
+    backgroundColor: {
+      default: 'rgba(255,255,255,0.1)',
+      ':hover': 'rgba(255,255,255,0.15)',
+    },
+    color: {
+      default: 'rgba(255,255,255,0.7)',
+      ':hover': '#fff',
+    },
+  },
+  langActive: {
+    backgroundColor: '#fff',
+    color: '#040714',
+  },
+  settingsLang: {
+    borderRadius: 999,
+    paddingInline: '0.75rem',
+    paddingBlock: '0.25rem',
+    fontSize: 11,
+    fontWeight: 700,
+    textTransform: 'uppercase',
+    letterSpacing: '0.05em',
+  },
+  settingsLangIdle: {
+    color: {
+      default: 'rgba(255,255,255,0.55)',
+      ':hover': '#fff',
+    },
+  },
+  avatar: {
+    height: '2rem',
+    width: '2rem',
+    overflow: 'hidden',
+    borderRadius: 999,
+  },
+})
 
 const ProfileDialog = dynamic(() => import('./ProfileDialog').then((mod) => mod.ProfileDialog), {
   ssr: false,
@@ -184,28 +280,25 @@ export function StreamingSidebar({ locale, onOpenSearch }: StreamingSidebarProps
 
       <button
         type="button"
-        className="streaming-rail-mobile-toggle lg:hidden"
+        className="streaming-rail-mobile-toggle"
         onClick={() => setMobileOpen((o) => !o)}
         aria-expanded={mobileOpen}
         aria-label={ui.notionMenu}
       >
         {mobileOpen ? (
-          <X className="h-5 w-5" aria-hidden />
+          <X {...sx(shared.iconMd)} aria-hidden />
         ) : (
-          <ProfilePhoto className="h-8 w-8 overflow-hidden rounded-full" sizes="2rem" />
+          <ProfilePhoto className={sx(styles.avatar).className} sizes="2rem" />
         )}
       </button>
 
       {mobileOpen ? (
-        <div className="streaming-rail-drawer lg:hidden">
+        <div className="streaming-rail-drawer">
           <nav aria-label={ui.notionPages}>
-            <ul className="flex flex-col gap-1">
+            <ul {...sx(styles.drawerList)}>
               {pages.map((page) => (
                 <li key={page.id}>
-                  <NotionLink
-                    href={pageHref(locale, page.id)}
-                    className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] text-white/85 hover:bg-white/10 hover:text-white"
-                  >
+                  <NotionLink href={pageHref(locale, page.id)} {...sx(styles.drawerLink)}>
                     {page.label}
                   </NotionLink>
                 </li>
@@ -213,16 +306,16 @@ export function StreamingSidebar({ locale, onOpenSearch }: StreamingSidebarProps
             </ul>
             <button
               type="button"
-              className="mt-3 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] text-white/85 hover:bg-white/10"
+              {...sx(styles.drawerSearch)}
               onClick={() => {
                 setMobileOpen(false)
                 onOpenSearch()
               }}
             >
-              <Search className="h-4 w-4" aria-hidden />
+              <Search {...sx(shared.iconSm)} aria-hidden />
               {ui.notionQuickFind}
             </button>
-            <fieldset className="mt-4 flex items-center gap-2 border-0 p-0">
+            <fieldset {...sx(styles.langs)}>
               <legend className="sr-only">{ui.notionLang}</legend>
               {(['sk', 'en'] as const).map((code) => (
                 <button
@@ -234,12 +327,7 @@ export function StreamingSidebar({ locale, onOpenSearch }: StreamingSidebarProps
                     switchLang(code)
                     setMobileOpen(false)
                   }}
-                  className={cn(
-                    'rounded-full px-3.5 py-1.5 text-[12px] font-bold uppercase tracking-wider',
-                    locale === code
-                      ? 'bg-white text-[#040714]'
-                      : 'bg-white/10 text-white/70 hover:bg-white/15 hover:text-white',
-                  )}
+                  {...sx(styles.lang, locale === code ? styles.langActive : styles.langIdle)}
                 >
                   {code}
                 </button>
@@ -256,7 +344,7 @@ export function StreamingSidebar({ locale, onOpenSearch }: StreamingSidebarProps
             className="streaming-rail-settings__row"
             onClick={() => actor.send({ type: 'TOGGLE_THEME' })}
           >
-            {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            {theme === 'dark' ? <Sun {...sx(shared.iconSm)} /> : <Moon {...sx(shared.iconSm)} />}
             {theme === 'dark' ? ui.themeLight : ui.themeDark}
           </button>
           <button
@@ -264,7 +352,7 @@ export function StreamingSidebar({ locale, onOpenSearch }: StreamingSidebarProps
             className="streaming-rail-settings__row"
             onClick={() => actor.send({ type: 'TOGGLE_ANIMATIONS' })}
           >
-            <Sparkles className="h-4 w-4" />
+            <Sparkles {...sx(shared.iconSm)} />
             {animations === 'on' ? ui.animationsOff : ui.animationsOn}
           </button>
           <div className="streaming-rail-settings__langs">
@@ -275,9 +363,9 @@ export function StreamingSidebar({ locale, onOpenSearch }: StreamingSidebarProps
                 lang={code}
                 aria-pressed={locale === code}
                 onClick={() => switchLang(code)}
-                className={cn(
-                  'rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider',
-                  locale === code ? 'bg-white text-[#040714]' : 'text-white/55 hover:text-white',
+                {...sx(
+                  styles.settingsLang,
+                  locale === code ? styles.langActive : styles.settingsLangIdle,
                 )}
               >
                 {code}

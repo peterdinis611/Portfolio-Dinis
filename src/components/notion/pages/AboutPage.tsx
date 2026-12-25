@@ -1,5 +1,6 @@
 'use client'
 
+import * as stylex from '@stylexjs/stylex'
 import { BrandIcon } from '@/components/icons/BrandIcon'
 import { CollectionTiles } from '@/components/streaming/CollectionTiles'
 import { ContentRow } from '@/components/streaming/ContentRow'
@@ -19,8 +20,88 @@ import { aboutTemplateContent } from '@/i18n/portfolio-template'
 import { type Lang, translations } from '@/i18n/translations'
 import { pageHref, projectHref } from '@/lib/portfolio-route'
 import { projectPlayTarget } from '@/lib/project-shelves'
+import { sx } from '@/lib/sx'
 import { AvailabilityBanner } from '../AvailabilityBanner'
 import { NotionLink } from '../NotionLink'
+
+const styles = stylex.create({
+  lead: {
+    marginTop: '0.75rem',
+    maxWidth: '36rem',
+    fontSize: 15,
+    lineHeight: 1.625,
+    color: 'rgba(255,255,255,0.7)',
+    '@media (min-width: 640px)': {
+      fontSize: 16,
+    },
+  },
+  currently: {
+    marginTop: '0.75rem',
+    maxWidth: '36rem',
+    fontSize: 14,
+    lineHeight: 1.625,
+    color: 'rgba(255,255,255,0.55)',
+  },
+  statsRow: {
+    marginTop: '1.25rem',
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: '0.5rem',
+  },
+  photoCol: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    gap: '1rem',
+    '@media (min-width: 640px)': {
+      alignItems: 'flex-end',
+    },
+  },
+  photo: {
+    height: '9rem',
+    width: '9rem',
+    overflow: 'hidden',
+    borderRadius: '1rem',
+    backgroundColor: '#fff',
+    boxShadow: '0 0 0 1px rgba(255,255,255,0.15)',
+    '@media (min-width: 640px)': {
+      height: '11rem',
+      width: '11rem',
+    },
+  },
+  eduMeta: {
+    marginTop: '0.5rem',
+    fontSize: 15,
+    color: 'rgba(255,255,255,0.65)',
+  },
+  eduLinks: {
+    marginTop: '1.25rem',
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: '0.5rem',
+  },
+  contactLead: {
+    marginTop: '0.75rem',
+    maxWidth: '32rem',
+    fontSize: 15,
+    color: 'rgba(255,255,255,0.65)',
+  },
+  contactActions: {
+    marginTop: '1.5rem',
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: '0.75rem',
+  },
+  socialBtn: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '0.5rem',
+  },
+  spacer: {
+    height: '4rem',
+  },
+})
 
 const statLabelKey = {
   years: 'statYears',
@@ -163,13 +244,11 @@ export function AboutPage({ lang }: { lang: Lang }) {
                 <h2 id="about-heading" className="streaming-section-title">
                   {profile.name}
                 </h2>
-                <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-white/70 sm:text-[16px]">
+                <p {...sx(styles.lead)}>
                   {template.aboutShort}. {t.profile.tagline}
                 </p>
-                <p className="mt-3 max-w-xl text-[14px] leading-relaxed text-white/55">
-                  {blocks.currentlyText}
-                </p>
-                <div className="mt-5 flex flex-wrap gap-2">
+                <p {...sx(styles.currently)}>{blocks.currentlyText}</p>
+                <div {...sx(styles.statsRow)}>
                   {stats.map((stat) => (
                     <div key={stat.label} className="streaming-stat">
                       <span className="streaming-stat__value">{stat.value}</span>
@@ -178,9 +257,9 @@ export function AboutPage({ lang }: { lang: Lang }) {
                   ))}
                 </div>
               </div>
-              <div className="flex flex-col items-start gap-4 sm:items-end">
+              <div {...sx(styles.photoCol)}>
                 <ProfilePhoto
-                  className="h-36 w-36 overflow-hidden rounded-2xl bg-white ring-1 ring-white/15 sm:h-44 sm:w-44"
+                  className={sx(styles.photo).className}
                   sizes="(max-width: 640px) 9rem, 11rem"
                   priority
                 />
@@ -196,10 +275,10 @@ export function AboutPage({ lang }: { lang: Lang }) {
             <h2 id="edu-heading" className="streaming-section-title">
               {template.profileFacts.education}
             </h2>
-            <p className="mt-2 text-[15px] text-white/65">
+            <p {...sx(styles.eduMeta)}>
               {template.profileFacts.livesIn} · {template.profileFacts.speaks}
             </p>
-            <div className="mt-5 flex flex-wrap gap-2">
+            <div {...sx(styles.eduLinks)}>
               <NotionLink
                 href={pageHref(lang, 'experience')}
                 className="streaming-btn streaming-btn--ghost"
@@ -231,8 +310,8 @@ export function AboutPage({ lang }: { lang: Lang }) {
             <h2 id="contact-heading" className="streaming-section-title">
               {ui.getInTouch}
             </h2>
-            <p className="mt-3 max-w-lg text-[15px] text-white/65">{template.contactShort}</p>
-            <div className="mt-6 flex flex-wrap items-center gap-3">
+            <p {...sx(styles.contactLead)}>{template.contactShort}</p>
+            <div {...sx(styles.contactActions)}>
               <MailtoLink className="streaming-btn streaming-btn--primary">
                 {ui.getInTouch}
               </MailtoLink>
@@ -246,7 +325,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
                 <ExternalLink
                   key={s.name}
                   href={s.url}
-                  className="streaming-btn streaming-btn--ghost inline-flex items-center gap-2"
+                  {...sx(styles.socialBtn, 'streaming-btn streaming-btn--ghost')}
                 >
                   <BrandIcon slug={s.icon} size={16} label={s.name} theme="dark" />
                   {s.name}
@@ -256,7 +335,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
           </section>
         </ScrollReveal>
 
-        <div className="h-16" aria-hidden />
+        <div {...sx(styles.spacer)} aria-hidden />
       </div>
     </div>
   )

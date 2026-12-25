@@ -70,7 +70,7 @@ export function ProfileDialog({ lang, open, onOpenChange }: ProfileDialogProps) 
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         overlayClassName="streaming-search-overlay"
-        className="streaming-profile-dialog top-[8vh] w-[min(24rem,calc(100vw-1.5rem))] border-0 bg-transparent p-0 shadow-none sm:max-w-none"
+        className="streaming-profile-dialog"
         aria-describedby={undefined}
       >
         <DialogTitle className="sr-only">{profile.name}</DialogTitle>
@@ -88,8 +88,19 @@ export function ProfileDialog({ lang, open, onOpenChange }: ProfileDialogProps) 
             <p className="streaming-profile__tagline">{template.aboutShort}</p>
 
             <div className="streaming-profile__status" role="status">
-              <span className={cn('streaming-profile__status-badge', tone.badge)}>
-                <span className={cn('streaming-profile__status-dot', tone.dot)} aria-hidden />
+              <span
+                className={cn(
+                  'streaming-profile__status-badge',
+                  `streaming-profile__status-badge--${availability.status}`,
+                )}
+              >
+                <span
+                  className={cn(
+                    'streaming-profile__status-dot',
+                    `streaming-profile__status-dot--${availability.status}`,
+                  )}
+                  aria-hidden
+                />
                 {ui.availabilityNow} · {tone.label[lang]}
               </span>
               <p className="streaming-profile__status-text">{availability.workMode[lang]}</p>

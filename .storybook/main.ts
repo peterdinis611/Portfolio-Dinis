@@ -1,5 +1,6 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import stylex from '@stylexjs/unplugin'
 import type { StorybookConfig } from '@storybook/react-vite'
 import { mergeConfig } from 'vite'
 
@@ -18,6 +19,21 @@ const config: StorybookConfig = {
   },
   async viteFinal(config) {
     return mergeConfig(config, {
+      plugins: [
+        stylex.vite({
+          useCSSLayers: true,
+          dev: true,
+          runtimeInjection: false,
+          treeshakeCompensation: true,
+          aliases: {
+            '@/*': [path.resolve(dirname, '../src/*')],
+          },
+          unstable_moduleResolution: {
+            type: 'commonJS',
+            rootDir: path.resolve(dirname, '..'),
+          },
+        }),
+      ],
       resolve: {
         alias: {
           '@': path.resolve(dirname, '../src'),

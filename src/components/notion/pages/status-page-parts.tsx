@@ -1,9 +1,11 @@
 'use client'
 
+import * as stylex from '@stylexjs/stylex'
 import { motion } from 'motion/react'
 import type { ReactNode } from 'react'
 import { useEnterMotionReady } from '@/hooks/useEnterMotionReady'
-import { cn } from '@/lib/utils'
+import { sx } from '@/lib/sx'
+import { colors, fonts } from '@/styles/tokens.stylex'
 import { BackLink, BlockHeading } from '../blocks'
 import {
   MOTION_EASE,
@@ -22,9 +24,105 @@ export const pageLinkStagger = {
   },
 }
 
-const watermarkToneClass = {
-  'not-found': 'text-primary/8',
-  error: 'text-amber-500/10',
+const styles = stylex.create({
+  root: {
+    position: 'relative',
+  },
+  watermark: {
+    pointerEvents: 'none',
+    position: 'absolute',
+    right: '-0.25rem',
+    top: 0,
+    zIndex: 0,
+    userSelect: 'none',
+    fontSize: 'clamp(4.5rem, 20vw, 8.5rem)',
+    fontWeight: 700,
+    lineHeight: 1,
+    letterSpacing: '-0.05em',
+    '@media (min-width: 640px)': {
+      right: '0.5rem',
+    },
+  },
+  watermarkNotFound: {
+    color: 'color-mix(in srgb, var(--primary) 8%, transparent)',
+  },
+  watermarkError: {
+    color: 'rgba(245, 158, 11, 0.1)',
+  },
+  content: {
+    position: 'relative',
+    zIndex: 10,
+  },
+  detail: {
+    marginTop: '1rem',
+    fontSize: 13,
+    color: colors.mutedForeground,
+  },
+  detailLabel: {
+    fontWeight: 500,
+    color: 'color-mix(in srgb, var(--foreground) 80%, transparent)',
+  },
+  detailCode: {
+    borderRadius: 2,
+    backgroundColor: colors.muted,
+    paddingInline: '0.375rem',
+    paddingBlock: '0.125rem',
+    fontFamily: fonts.mono,
+    fontSize: 12,
+    color: colors.foreground,
+  },
+  retry: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 2,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: colors.border,
+    backgroundColor: {
+      default: colors.background,
+      ':hover': 'color-mix(in srgb, var(--muted) 60%, transparent)',
+    },
+    paddingInline: '0.75rem',
+    paddingBlock: '0.375rem',
+    fontFamily: fonts.mono,
+    fontSize: 13,
+    color: colors.foreground,
+    transitionProperty: 'background-color',
+    transitionDuration: '150ms',
+  },
+  stack: {
+    marginTop: '1rem',
+  },
+  pre: {
+    maxHeight: '18rem',
+    overflow: 'auto',
+    borderRadius: 6,
+    backgroundColor: 'color-mix(in srgb, var(--muted) 50%, transparent)',
+    padding: '0.75rem',
+    fontFamily: fonts.mono,
+    fontSize: 12,
+    lineHeight: 1.625,
+    color: colors.mutedForeground,
+    whiteSpace: 'pre-wrap',
+    overflowWrap: 'break-word',
+  },
+  explore: {
+    marginTop: '2.5rem',
+  },
+  headingFlush: {
+    marginTop: 0,
+  },
+  links: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '0.125rem',
+  },
+})
+
+const watermarkTone = {
+  'not-found': styles.watermarkNotFound,
+  error: styles.watermarkError,
 } as const
 
 export function StatusPageRoot({
@@ -33,18 +131,15 @@ export function StatusPageRoot({
   children,
 }: {
   watermark: string
-  watermarkVariant?: keyof typeof watermarkToneClass
+  watermarkVariant?: keyof typeof watermarkTone
   children: ReactNode
 }) {
   const enterReady = useEnterMotionReady()
 
   return (
-    <div className="relative">
+    <div {...sx(styles.root)}>
       <motion.span
-        className={cn(
-          'pointer-events-none absolute -right-1 top-0 z-0 select-none text-[clamp(4.5rem,20vw,8.5rem)] font-bold leading-none tracking-tighter sm:right-2',
-          watermarkToneClass[watermarkVariant],
-        )}
+        {...sx(styles.watermark, watermarkTone[watermarkVariant])}
         initial={enterReady ? { opacity: 0 } : false}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.6, delay: 0.2, ease: MOTION_EASE }}
@@ -52,18 +147,16 @@ export function StatusPageRoot({
       >
         {watermark}
       </motion.span>
-      <div className="relative z-10">{children}</div>
+      <div {...sx(styles.content)}>{children}</div>
     </div>
   )
 }
 
 export function StatusDetail({ label, value }: { label: string; value: string }) {
   return (
-    <motion.p variants={staggerItem} className="mt-4 text-[13px] text-muted-foreground">
-      <span className="font-medium text-foreground/80">{label}:</span>{' '}
-      <code className="rounded-sm bg-muted px-1.5 py-0.5 font-mono text-[12px] text-foreground">
-        {value}
-      </code>
+    <motion.p variants={staggerItem} {...sx(styles.detail)}>
+      <span {...sx(styles.detailLabel)}>{label}:</span>{' '}
+      <code {...sx(styles.detailCode)}>{value}</code>
     </motion.p>
   )
 }
@@ -74,7 +167,7 @@ export function StatusRetryButton({ label, onClick }: { label: string; onClick?:
       type="button"
       variants={staggerItem}
       onClick={onClick}
-      className="inline-flex items-center justify-center rounded-sm border border-border bg-background px-3 py-1.5 font-mono text-[13px] text-foreground transition-colors hover:bg-muted/60"
+      {...sx(styles.retry)}
       whileTap={{ scale: 0.98 }}
     >
       {label}
@@ -116,11 +209,9 @@ export function StatusStackTrace({ title, error }: { title: string; error: Portf
   if (!content.trim()) return null
 
   return (
-    <motion.div variants={staggerItem} className="mt-4">
+    <motion.div variants={staggerItem} {...sx(styles.stack)}>
       <BlockToggle title={title} defaultOpen>
-        <pre className="max-h-72 overflow-auto rounded-md bg-muted/50 p-3 font-mono text-xs leading-relaxed text-muted-foreground whitespace-pre-wrap break-words">
-          {content}
-        </pre>
+        <pre {...sx(styles.pre)}>{content}</pre>
       </BlockToggle>
     </motion.div>
   )
@@ -134,7 +225,7 @@ export function AnimatedExploreLinks({
   pages: Array<{ id: string; icon: string; label: string; href?: string }>
 }) {
   return (
-    <MotionSection delay={0.1} className="mt-10">
+    <MotionSection delay={0.1} className={sx(styles.explore).className}>
       <motion.div
         initial={{ opacity: 0, scaleX: 0.35 }}
         animate={{ opacity: 1, scaleX: 1 }}
@@ -149,11 +240,11 @@ export function AnimatedExploreLinks({
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.38, delay: 0.62, ease: MOTION_EASE }}
       >
-        <BlockHeading className="mt-0">{title}</BlockHeading>
+        <BlockHeading className={sx(styles.headingFlush).className}>{title}</BlockHeading>
       </motion.div>
 
       <motion.div
-        className="flex flex-col gap-0.5"
+        {...sx(styles.links)}
         variants={pageLinkStagger}
         initial="hidden"
         animate="visible"

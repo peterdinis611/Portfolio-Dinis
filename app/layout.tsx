@@ -32,7 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${montserrat.variable} ${jakarta.variable} dark`}
       suppressHydrationWarning
     >
-      <body className="font-sans antialiased">
+      <body>
         <link rel="preload" as="image" href="/profile/avatar-256.webp" type="image/webp" />
         <Script id="theme-boot" strategy="beforeInteractive">
           {themeBootScript}

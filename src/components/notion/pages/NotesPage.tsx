@@ -1,5 +1,6 @@
 'use client'
 
+import * as stylex from '@stylexjs/stylex'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { Play, Rss, Search, X } from '@/components/icons/pulso'
@@ -22,7 +23,30 @@ import { getFeaturedNote, type NotesSort, sortNotes } from '@/lib/note-blocks'
 import { formatEpisodeCode, getNextEpisode } from '@/lib/note-episodes'
 import { filterNotes } from '@/lib/notes-search'
 import { noteHref } from '@/lib/portfolio-route'
+import { sx } from '@/lib/sx'
+import { shared } from '@/styles/shared.stylex'
 import { NotionLink } from '../NotionLink'
+
+const styles = stylex.create({
+  selectContent: {
+    minWidth: '10.5rem',
+  },
+  episodesHead: {
+    paddingInline: '1rem',
+    '@media (min-width: 640px)': {
+      paddingInline: '1.5rem',
+    },
+    '@media (min-width: 1024px)': {
+      paddingInline: '2.5rem',
+    },
+  },
+  resetBtn: {
+    marginTop: '0.75rem',
+  },
+  spacer: {
+    height: '3rem',
+  },
+})
 
 const SORTS: NotesSort[] = ['newest', 'reading', 'az']
 
@@ -191,7 +215,7 @@ export function NotesPage({ lang }: { lang: Lang }) {
         <h1 className="streaming-browse__title">{copy.title}</h1>
         <p className="streaming-browse__subtitle">{copy.subtitle}</p>
         <a href="/feed.xml" className="streaming-series__rss">
-          <Rss className="h-3.5 w-3.5" strokeWidth={2} />
+          <Rss {...sx(shared.iconXs)} strokeWidth={2} />
           {ui.notesRss}
         </a>
 
@@ -216,7 +240,7 @@ export function NotesPage({ lang }: { lang: Lang }) {
                 className="streaming-series__clear"
                 aria-label={ui.notesSearchClear}
               >
-                <X className="h-3.5 w-3.5" strokeWidth={2.25} />
+                <X {...sx(shared.iconXs)} strokeWidth={2.25} />
               </button>
             ) : (
               <kbd className="streaming-browse__kbd">/</kbd>
@@ -230,7 +254,7 @@ export function NotesPage({ lang }: { lang: Lang }) {
             <SelectTrigger className="notes-sort-trigger" aria-label={ui.notesSort}>
               <SelectValue placeholder={ui.notesSort} />
             </SelectTrigger>
-            <SelectContent align="end" className="min-w-[10.5rem]">
+            <SelectContent align="end" className={sx(styles.selectContent).className}>
               {SORTS.map((value) => (
                 <SelectItem key={value} value={value}>
                   {sortLabel(value)}
@@ -265,7 +289,7 @@ export function NotesPage({ lang }: { lang: Lang }) {
                 href={noteHref(lang, nextUp.id)}
                 className="streaming-btn streaming-btn--play"
               >
-                <Play className="h-4 w-4" solid aria-hidden />
+                <Play {...sx(shared.iconSm)} solid aria-hidden />
                 {copy.play}
               </NotionLink>
             </div>
@@ -273,7 +297,7 @@ export function NotesPage({ lang }: { lang: Lang }) {
         ) : null}
 
         <section className="streaming-episodes" aria-labelledby="episodes-heading">
-          <div className="streaming-row__head px-4 sm:px-6 lg:px-10">
+          <div {...sx(styles.episodesHead, 'streaming-row__head')}>
             <h2 id="episodes-heading" className="streaming-row__title">
               {copy.episodes}
             </h2>
@@ -295,7 +319,7 @@ export function NotesPage({ lang }: { lang: Lang }) {
                     setQuery('')
                     setActiveTag(null)
                   }}
-                  className="streaming-btn streaming-btn--ghost mt-3"
+                  {...sx(styles.resetBtn, 'streaming-btn streaming-btn--ghost')}
                 >
                   {ui.notesResetFilters}
                 </button>
@@ -312,7 +336,7 @@ export function NotesPage({ lang }: { lang: Lang }) {
           )}
         </section>
 
-        <div className="h-12" aria-hidden />
+        <div {...sx(styles.spacer)} aria-hidden />
       </div>
     </div>
   )

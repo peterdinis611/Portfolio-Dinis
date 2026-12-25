@@ -48,11 +48,24 @@ function StoryFrame({
     <AppProviders>
       <RoutePendingProvider>
         {padded ? (
-          <div className="min-h-[160px] bg-background p-6 font-sans text-foreground antialiased">
+          <div
+            style={{
+              minHeight: 160,
+              background: 'var(--background)',
+              padding: '1.5rem',
+              color: 'var(--foreground)',
+            }}
+          >
             {children}
           </div>
         ) : (
-          <div className="min-h-[100dvh] bg-background font-sans text-foreground antialiased">
+          <div
+            style={{
+              minHeight: '100dvh',
+              background: 'var(--background)',
+              color: 'var(--foreground)',
+            }}
+          >
             {children}
           </div>
         )}

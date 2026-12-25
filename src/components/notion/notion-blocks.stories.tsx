@@ -1,4 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import * as stylex from '@stylexjs/stylex'
+import { sx } from '@/lib/sx'
 import {
   BlockBookmark,
   BlockCalloutRich,
@@ -12,6 +14,25 @@ import {
   BlockToggle,
 } from './notion-blocks'
 import { ProjectIcon } from './ProjectIcon'
+
+const styles = stylex.create({
+  copy: {
+    fontSize: 16,
+    lineHeight: 1.5,
+  },
+  stack: {
+    maxWidth: '36rem',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '0.5rem',
+  },
+  links: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: '0.5rem',
+    paddingTop: '0.5rem',
+  },
+})
 
 const meta = {
   title: 'Notion/NotionBlocks',
@@ -33,7 +54,7 @@ export const Quote: Story = {
 
 export const Highlights: Story = {
   render: () => (
-    <p className="text-[16px] leading-[1.5]">
+    <p {...sx(styles.copy)}>
       Switch between <BlockHighlight tone="yellow">gallery</BlockHighlight> and{' '}
       <BlockHighlight tone="blue">table</BlockHighlight> views, or keep a{' '}
       <BlockHighlight tone="pink">focus</BlockHighlight> note in{' '}
@@ -69,7 +90,7 @@ export const Toggle: Story = {
 
 export const BookmarkAndLinks: Story = {
   render: () => (
-    <div className="max-w-xl space-y-2">
+    <div {...sx(styles.stack)}>
       <BlockBookmark
         href="https://github.com/peterdinis611/Boom-Scope"
         title="Source code"
@@ -82,7 +103,7 @@ export const BookmarkAndLinks: Story = {
         description="Boom Scope"
         external
       />
-      <div className="flex flex-wrap gap-2 pt-2">
+      <div {...sx(styles.links)}>
         <BlockPageLink href="/" icon="👋" label="About" />
         <BlockPageLink href="/projects" icon="🚀" label="Projects" />
         <BlockPageLink href="/contact" icon="✉️" label="Contact" />
@@ -153,7 +174,7 @@ export const Gallery: Story = {
 
 export const Callouts: Story = {
   render: () => (
-    <div className="max-w-xl space-y-2">
+    <div {...sx(styles.stack)}>
       <BlockCalloutRich variant="default" title="Note">
         Default callout for general context.
       </BlockCalloutRich>

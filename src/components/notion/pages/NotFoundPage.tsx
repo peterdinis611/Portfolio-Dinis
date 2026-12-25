@@ -1,8 +1,10 @@
 'use client'
 
+import * as stylex from '@stylexjs/stylex'
 import { motion } from 'motion/react'
 import { type Lang, translations } from '@/i18n/translations'
 import { pageHref } from '@/lib/portfolio-route'
+import { sx } from '@/lib/sx'
 import { BlockText, PageShell, PageTitle } from '../blocks'
 import { getNotionPages } from '../nav'
 import { BlockCalloutRich, BlockQuote } from '../notion-blocks'
@@ -14,6 +16,15 @@ import {
   staggerContainer,
   staggerItem,
 } from './status-page-parts'
+
+const styles = stylex.create({
+  quote: {
+    marginTop: '1.5rem',
+  },
+  tip: {
+    marginTop: '1rem',
+  },
+})
 
 export function NotFoundPage({ lang, attemptedPath }: { lang: Lang; attemptedPath?: string }) {
   const ui = translations[lang].ui
@@ -42,11 +53,11 @@ export function NotFoundPage({ lang, attemptedPath }: { lang: Lang; attemptedPat
             <StatusDetail label={ui.notionNotFoundPathLabel} value={`/${attemptedPath}`} />
           ) : null}
 
-          <motion.div variants={staggerItem} className="mt-6">
+          <motion.div variants={staggerItem} {...sx(styles.quote)}>
             <BlockQuote>{ui.notionNotFoundQuote}</BlockQuote>
           </motion.div>
 
-          <motion.div variants={staggerItem} className="mt-4">
+          <motion.div variants={staggerItem} {...sx(styles.tip)}>
             <BlockCalloutRich title={ui.notionNotFoundTipTitle} variant="idea">
               {ui.notionNotFoundTipBody}
             </BlockCalloutRich>

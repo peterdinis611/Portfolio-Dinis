@@ -1,6 +1,16 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import * as stylex from '@stylexjs/stylex'
 import { techCategories } from '@/data/technologies'
+import { sx } from '@/lib/sx'
 import { TechIconChip } from './TechIconChip'
+
+const styles = stylex.create({
+  list: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: '0.5rem',
+  },
+})
 
 const frontend = techCategories.find((c) => c.id === 'frontend')!.items
 const backend = techCategories.find((c) => c.id === 'backend')!.items
@@ -21,7 +31,7 @@ export const Single: Story = {}
 export const Frontend: Story = {
   args: { item: frontend[0] },
   render: () => (
-    <ul className="flex flex-wrap gap-2">
+    <ul {...sx(styles.list)}>
       {frontend.map((item) => (
         <TechIconChip key={item.id} item={item} />
       ))}
@@ -32,7 +42,7 @@ export const Frontend: Story = {
 export const Backend: Story = {
   args: { item: backend[0] },
   render: () => (
-    <ul className="flex flex-wrap gap-2">
+    <ul {...sx(styles.list)}>
       {backend.map((item) => (
         <TechIconChip key={item.id} item={item} />
       ))}

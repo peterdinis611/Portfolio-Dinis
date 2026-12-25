@@ -4,17 +4,17 @@ Interactive portfolio with a Notion-like layout: sidebar, document pages, locale
 
 ## Preview
 
-| About (light) | About (dark) |
+| About | Projects |
 |:---:|:---:|
-| ![About light](docs/screenshots/about.png) | ![About dark](docs/screenshots/about-dark.png) |
+| ![About](docs/screenshots/about.webp) | ![Projects](docs/screenshots/projects.webp) |
 
-| Projects | Experience |
+| Project detail | Blog |
 |:---:|:---:|
-| ![Projects](docs/screenshots/projects.png) | ![Experience](docs/screenshots/experience.png) |
+| ![Project detail](docs/screenshots/project-detail.webp) | ![Blog](docs/screenshots/notes.webp) |
 
-| Technologies | Project detail |
+| Technologies | Experience |
 |:---:|:---:|
-| ![Tech](docs/screenshots/tech.png) | ![Project detail](docs/screenshots/project-detail.png) |
+| ![Technologies](docs/screenshots/tech.webp) | ![Experience](docs/screenshots/experience.webp) |
 
 ## Stack
 

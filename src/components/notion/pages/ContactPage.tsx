@@ -1,5 +1,6 @@
 'use client'
 
+import * as stylex from '@stylexjs/stylex'
 import type { ReactNode } from 'react'
 import { BrandIcon } from '@/components/icons/BrandIcon'
 import { Button } from '@/components/ui/button'
@@ -11,6 +12,9 @@ import { profile, socials } from '@/data/portfolio'
 import { notionPageBlocks } from '@/i18n/notion-blocks-content'
 import { type Lang, translations } from '@/i18n/translations'
 import { pageHref } from '@/lib/portfolio-route'
+import { sx } from '@/lib/sx'
+import { shared } from '@/styles/shared.stylex'
+import { colors } from '@/styles/tokens.stylex'
 import {
   BlockCallout,
   BlockDivider,
@@ -33,6 +37,83 @@ import {
 } from '../notion-blocks'
 import { PageCover } from '../PageCover'
 
+const styles = stylex.create({
+  value: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '0.5rem',
+  },
+  link: {
+    color: {
+      default: colors.primary,
+      ':hover': colors.primary,
+    },
+    textDecorationLine: {
+      default: 'none',
+      ':hover': 'underline',
+    },
+  },
+  photoCol: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    justifyContent: 'center',
+    gap: '0.75rem',
+  },
+  photo: {
+    height: '3.5rem',
+    width: '3.5rem',
+    overflow: 'hidden',
+    borderRadius: 9999,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: colors.border,
+  },
+  ctaBtn: {
+    height: '2rem',
+    paddingInline: '1rem',
+  },
+  section: {
+    marginTop: '1.5rem',
+  },
+  socialRow: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: '0.75rem',
+  },
+  socialList: {
+    display: 'flex',
+    gap: '0.5rem',
+  },
+  socialLink: {
+    display: 'inline-flex',
+    height: '2rem',
+    width: '2rem',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 2,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: {
+      default: colors.border,
+      ':hover': 'color-mix(in srgb, var(--primary) 50%, transparent)',
+    },
+    backgroundColor: colors.card,
+    color: {
+      default: 'inherit',
+      ':hover': colors.primary,
+    },
+    transitionProperty: 'color, border-color',
+    transitionDuration: '150ms',
+  },
+  pagesLead: {
+    marginBottom: '0.5rem',
+    fontWeight: 600,
+    color: colors.foreground,
+  },
+})
+
 function ContactValue({
   label,
   value,
@@ -44,17 +125,17 @@ function ContactValue({
   href?: string
   mailto?: boolean
 }) {
-  const inner = <span className="inline-flex items-center gap-2">{value}</span>
+  const inner = <span {...sx(styles.value)}>{value}</span>
   if (mailto) {
     return (
-      <MailtoLink className="text-primary hover:underline" aria-label={label}>
+      <MailtoLink {...sx(styles.link)} aria-label={label}>
         {inner}
       </MailtoLink>
     )
   }
   if (href) {
     return (
-      <a className="text-primary hover:underline" href={href}>
+      <a {...sx(styles.link)} href={href}>
         {inner}
       </a>
     )
@@ -81,16 +162,16 @@ export function ContactPage({ lang }: { lang: Lang }) {
           <div>
             <BlockText>{ui.contactText}</BlockText>
           </div>
-          <div className="flex flex-col items-start justify-center gap-3">
-            <ProfilePhoto className="h-14 w-14 overflow-hidden rounded-full border border-border" />
+          <div {...sx(styles.photoCol)}>
+            <ProfilePhoto className={sx(styles.photo).className} />
             <MailtoLink>
-              <Button className="h-8 px-4">{ui.getInTouch}</Button>
+              <Button className={sx(styles.ctaBtn).className}>{ui.getInTouch}</Button>
             </MailtoLink>
           </div>
         </BlockColumns>
       </MotionSection>
 
-      <MotionSection delay={0.1} className="mt-6">
+      <MotionSection delay={0.1} className={sx(styles.section).className}>
         <PropertyTable>
           <PropertyRow label={ui.emailLabel}>
             <ContactValue label={ui.emailLabel} value={<EmailDisplay />} mailto />
@@ -108,7 +189,7 @@ export function ContactPage({ lang }: { lang: Lang }) {
         </PropertyTable>
       </MotionSection>
 
-      <MotionSection delay={0.14} className="mt-6">
+      <MotionSection delay={0.14} className={sx(styles.section).className}>
         <BlockHeading>{blocks.faqTitle}</BlockHeading>
         <BlockToggleGroup
           items={blocks.faq.map((item) => ({
@@ -118,33 +199,33 @@ export function ContactPage({ lang }: { lang: Lang }) {
         />
       </MotionSection>
 
-      <MotionSection delay={0.18} className="mt-6">
+      <MotionSection delay={0.18} className={sx(styles.section).className}>
         {blocks.bookmarks.map((bookmark) => (
           <BlockBookmark key={bookmark.href} {...bookmark} />
         ))}
       </MotionSection>
 
-      <MotionSection delay={0.22} className="mt-6">
+      <MotionSection delay={0.22} className={sx(styles.section).className}>
         <BlockCalloutRich title={blocks.nextStepsTitle} variant="info">
           <BlockTodoList items={blocks.nextSteps} />
         </BlockCalloutRich>
         <BlockCallout variant="idea">{t.profile.tagline}</BlockCallout>
       </MotionSection>
 
-      <MotionSection delay={0.26} className="mt-6">
+      <MotionSection delay={0.26} className={sx(styles.section).className}>
         <BlockDivider />
         <BlockHeading>{ui.followMe}</BlockHeading>
-        <div className="flex flex-wrap items-center gap-3">
-          <ul className="flex gap-2">
+        <div {...sx(styles.socialRow)}>
+          <ul {...sx(styles.socialList)}>
             {socials.map((s) => (
               <li key={s.name}>
                 <ExternalLink
                   href={s.url}
                   aria-label={s.name}
                   title={s.name}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-sm border border-border bg-card transition-colors hover:border-primary/50 hover:text-primary"
+                  {...sx(styles.socialLink)}
                 >
-                  <BrandIcon slug={s.icon} className="h-4 w-4" label={s.name} />
+                  <BrandIcon slug={s.icon} className={sx(shared.iconSm).className} label={s.name} />
                 </ExternalLink>
               </li>
             ))}
@@ -152,8 +233,8 @@ export function ContactPage({ lang }: { lang: Lang }) {
         </div>
       </MotionSection>
 
-      <MotionSection delay={0.3} className="mt-6">
-        <BlockText className="mb-2 font-semibold text-foreground">{ui.notionPages}</BlockText>
+      <MotionSection delay={0.3} className={sx(styles.section).className}>
+        <BlockText className={sx(styles.pagesLead).className}>{ui.notionPages}</BlockText>
         {navPages.map((page) => (
           <BlockPageLink
             key={page.id}

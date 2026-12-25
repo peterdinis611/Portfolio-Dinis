@@ -1,5 +1,27 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import * as stylex from '@stylexjs/stylex'
+import { sx } from '@/lib/sx'
+import { colors } from '@/styles/tokens.stylex'
 import { ThemeToggleIcon } from './ThemeToggleIcon'
+
+const styles = stylex.create({
+  row: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '1.5rem',
+    color: colors.foreground,
+  },
+  item: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    gap: '0.5rem',
+  },
+  label: {
+    fontSize: 11,
+    color: colors.mutedForeground,
+  },
+})
 
 const meta = {
   title: 'Icons/ThemeToggleIcon',
@@ -29,14 +51,14 @@ export const Dark: Story = {
 export const Both: Story = {
   args: { theme: 'light' },
   render: () => (
-    <div className="flex items-center gap-6 text-foreground">
-      <div className="flex flex-col items-center gap-2">
+    <div {...sx(styles.row)}>
+      <div {...sx(styles.item)}>
         <ThemeToggleIcon theme="light" />
-        <span className="text-[11px] text-muted-foreground">light → moon</span>
+        <span {...sx(styles.label)}>light → moon</span>
       </div>
-      <div className="flex flex-col items-center gap-2">
+      <div {...sx(styles.item)}>
         <ThemeToggleIcon theme="dark" />
-        <span className="text-[11px] text-muted-foreground">dark → sun</span>
+        <span {...sx(styles.label)}>dark → sun</span>
       </div>
     </div>
   ),

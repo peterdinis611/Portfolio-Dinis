@@ -1,7 +1,10 @@
 /** Shared search helpers for Fuse-backed portfolio + notes search. */
 
 export function normalizeSearch(value: string): string {
-  return value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
+  return value
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
 }
 
 export type HighlightPart = { text: string; match: boolean }

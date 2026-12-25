@@ -1,5 +1,35 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import * as stylex from '@stylexjs/stylex'
+import { sx } from '@/lib/sx'
+import { colors } from '@/styles/tokens.stylex'
 import { ScrollToTop } from './ScrollToTop'
+
+const styles = stylex.create({
+  stage: {
+    position: 'relative',
+    height: 480,
+  },
+  pane: {
+    height: '100%',
+    overflowY: 'auto',
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: colors.border,
+    backgroundColor: colors.background,
+    padding: '1.5rem',
+  },
+  hint: {
+    marginBottom: '1rem',
+    fontSize: 14,
+    color: colors.mutedForeground,
+  },
+  row: {
+    marginBottom: '0.75rem',
+    fontSize: 15,
+    lineHeight: 1.625,
+    color: colors.foreground,
+  },
+})
 
 const meta = {
   title: 'Shell/ScrollToTop',
@@ -13,16 +43,11 @@ const meta = {
   },
   decorators: [
     (Story) => (
-      <div className="relative h-[480px]">
-        <div
-          id="story-scroll-pane"
-          className="h-full overflow-y-auto border border-border bg-background p-6"
-        >
-          <p className="mb-4 text-sm text-muted-foreground">
-            Scroll down to reveal the floating button.
-          </p>
+      <div {...sx(styles.stage)}>
+        <div id="story-scroll-pane" {...sx(styles.pane)}>
+          <p {...sx(styles.hint)}>Scroll down to reveal the floating button.</p>
           {Array.from({ length: 40 }, (_, index) => `row-${index + 1}`).map((id, index) => (
-            <p key={id} className="mb-3 text-[15px] leading-relaxed text-foreground">
+            <p key={id} {...sx(styles.row)}>
               Portfolio section placeholder #{index + 1}. Keep scrolling past 320px.
             </p>
           ))}

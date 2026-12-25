@@ -1,5 +1,6 @@
 'use client'
 
+import * as stylex from '@stylexjs/stylex'
 import dynamic from 'next/dynamic'
 import { usePathname, useRouter } from 'next/navigation'
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -9,7 +10,8 @@ import { translations } from '@/i18n/translations'
 import type { Locale } from '@/lib/locale'
 import { swapLocalePath } from '@/lib/locale'
 import { type PortfolioRoute, parsePortfolioRoute, routeToPath } from '@/lib/portfolio-route'
-import { cn } from '@/lib/utils'
+import { sx } from '@/lib/sx'
+import { colors } from '@/styles/tokens.stylex'
 import { NotionRoutePending } from './NotionRoutePending'
 import { NotionSidebar } from './NotionSidebar'
 import { NotionTopbar } from './NotionTopbar'
@@ -21,6 +23,58 @@ import { RoutePendingProvider, useRoutePending } from './RoutePending'
 import { ScrollToTop } from './ScrollToTop'
 
 const SIDEBAR_COLLAPSED_KEY = 'portfolio-sidebar-collapsed'
+
+const styles = stylex.create({
+  shell: {
+    display: 'flex',
+    height: '100dvh',
+    overflow: 'hidden',
+    backgroundColor: colors.background,
+  },
+  sidebarShell: {
+    display: {
+      default: 'none',
+      '@media (min-width: 768px)': 'block',
+    },
+    overflow: 'hidden',
+    borderRightWidth: 1,
+    borderRightStyle: 'solid',
+    borderRightColor: colors.sidebarBorder,
+  },
+  sidebarCollapsed: {
+    borderRightColor: 'transparent',
+  },
+  sheet: {
+    width: 'min(100%, 280px)',
+    borderRightWidth: 1,
+    borderRightStyle: 'solid',
+    borderRightColor: colors.sidebarBorder,
+    backgroundColor: colors.sidebar,
+    padding: 0,
+    display: {
+      default: 'flex',
+      '@media (min-width: 768px)': 'none',
+    },
+  },
+  mobileSidebar: {
+    width: '100%',
+    borderWidth: 0,
+  },
+  mainCol: {
+    display: 'flex',
+    minWidth: 0,
+    flex: 1,
+    flexDirection: 'column',
+  },
+  pane: {
+    position: 'relative',
+    flex: 1,
+    overflowY: 'auto',
+  },
+  paneSmooth: {
+    scrollBehavior: 'smooth',
+  },
+})
 
 /** Fuse/notes/confetti stay out of the initial shell chunk until ⌘K opens. */
 const NotionSearchDialog = dynamic(
@@ -195,7 +249,7 @@ function NotionShellInner({ locale, children }: NotionShellProps) {
 
   return (
     <div
-      className="notion-app-shell flex h-dvh overflow-hidden bg-background"
+      {...sx(styles.shell, 'notion-app-shell')}
       data-motion-ready={motionReady ? 'true' : 'false'}
     >
       <a href="#main-content" className="skip-link">
@@ -203,9 +257,10 @@ function NotionShellInner({ locale, children }: NotionShellProps) {
       </a>
 
       <div
-        className={cn(
-          'notion-sidebar-shell hidden overflow-hidden border-r border-sidebar-border md:block',
-          sidebarCollapsed && 'border-transparent',
+        {...sx(
+          styles.sidebarShell,
+          'notion-sidebar-shell',
+          sidebarCollapsed && styles.sidebarCollapsed,
         )}
         data-collapsed={sidebarCollapsed ? 'true' : 'false'}
         aria-hidden={sidebarCollapsed || undefined}
@@ -223,17 +278,14 @@ function NotionShellInner({ locale, children }: NotionShellProps) {
       </div>
 
       <Sheet open={mobileSidebarOpen} onOpenChange={setMobileSidebarOpen}>
-        <SheetContent
-          side="left"
-          className="w-[min(100%,280px)] border-r border-sidebar-border bg-sidebar p-0 md:hidden"
-        >
+        <SheetContent side="left" className={sx(styles.sheet).className}>
           <PortfolioErrorBoundary resetKey={errorResetKey} onError={handleRuntimeError}>
             <NotionSidebar
               lang={locale}
               route={route}
               onNavigate={navigate}
               onNavIntent={onNavIntent}
-              className="w-full border-0"
+              className={sx(styles.mobileSidebar).className}
             />
           </PortfolioErrorBoundary>
         </SheetContent>
@@ -255,7 +307,7 @@ function NotionShellInner({ locale, children }: NotionShellProps) {
         />
       ) : null}
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div {...sx(styles.mainCol)}>
         <NotionTopbar
           lang={locale}
           theme={theme}
@@ -271,10 +323,7 @@ function NotionShellInner({ locale, children }: NotionShellProps) {
         />
 
         <main
-          className={cn(
-            'notion-page-pane relative flex-1 overflow-y-auto',
-            animations === 'on' && 'scroll-smooth',
-          )}
+          {...sx(styles.pane, 'notion-page-pane', animations === 'on' && styles.paneSmooth)}
           id="main-content"
           tabIndex={-1}
           aria-label={ui.notionMain}

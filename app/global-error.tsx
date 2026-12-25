@@ -26,8 +26,15 @@ export default function GlobalError({
       data-animations="on"
       suppressHydrationWarning
     >
-      <body className="min-h-dvh bg-background font-sans antialiased text-foreground">
-        <main className="mx-auto min-h-dvh max-w-[720px] px-4 py-8 sm:px-8">
+      <body style={{ minHeight: '100dvh', background: 'var(--background)', color: 'var(--foreground)' }}>
+        <main
+          style={{
+            marginInline: 'auto',
+            minHeight: '100dvh',
+            maxWidth: 720,
+            padding: '2rem 1rem',
+          }}
+        >
           <ErrorPage lang={DEFAULT_LOCALE} error={error as PortfolioError} onRetry={reset} />
         </main>
       </body>

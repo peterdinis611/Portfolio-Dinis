@@ -3,7 +3,8 @@
 import { useSyncExternalStore } from 'react'
 import type { Theme } from '@/i18n/translations'
 import { brandIconColor, getBrandIcon } from '@/lib/brand-icons'
-import { cn } from '@/lib/utils'
+import { sx } from '@/lib/sx'
+import { shared } from '@/styles/shared.stylex'
 
 type BrandIconProps = {
   slug: string
@@ -88,7 +89,7 @@ export function BrandIcon({
       viewBox="0 0 24 24"
       width={dimension}
       height={dimension}
-      className={cn('shrink-0', className)}
+      {...sx(shared.shrink0, className)}
       aria-label={label ?? icon.title}
       preserveAspectRatio="xMidYMid meet"
       shapeRendering="geometricPrecision"

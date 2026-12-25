@@ -1,9 +1,27 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import * as stylex from '@stylexjs/stylex'
 import { useState } from 'react'
 import { fn } from 'storybook/test'
 import { NotionSidebar } from '@/components/notion/NotionSidebar'
+import { sx } from '@/lib/sx'
 import { Button } from './button'
 import { Sheet, SheetContent, SheetTrigger } from './sheet'
+
+const styles = stylex.create({
+  stage: {
+    display: 'flex',
+    minHeight: 360,
+    alignItems: 'flex-start',
+    padding: '1.5rem',
+  },
+  content: {
+    padding: 0,
+  },
+  sidebar: {
+    width: '100%',
+    borderWidth: 0,
+  },
+})
 
 const meta = {
   title: 'UI/Sheet',
@@ -21,17 +39,17 @@ export const MobileSidebar: Story = {
     const [open, setOpen] = useState(true)
 
     return (
-      <div className="flex min-h-[360px] items-start p-6">
+      <div {...sx(styles.stage)}>
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
             <Button onClick={() => setOpen(true)}>Open mobile sidebar</Button>
           </SheetTrigger>
-          <SheetContent side="left" className="p-0">
+          <SheetContent side="left" className={sx(styles.content).className}>
             <NotionSidebar
               lang="en"
               route={{ page: 'projects' }}
               onNavigate={fn()}
-              className="w-full border-0"
+              className={sx(styles.sidebar).className}
             />
           </SheetContent>
         </Sheet>

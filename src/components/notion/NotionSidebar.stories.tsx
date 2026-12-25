@@ -1,7 +1,22 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import * as stylex from '@stylexjs/stylex'
 import { fn } from 'storybook/test'
 import type { PortfolioRoute } from '@/lib/portfolio-route'
+import { sx } from '@/lib/sx'
+import { colors } from '@/styles/tokens.stylex'
 import { NotionSidebar } from './NotionSidebar'
+
+const styles = stylex.create({
+  frame: {
+    display: 'flex',
+    height: 640,
+    width: 260,
+    borderRightWidth: 1,
+    borderRightStyle: 'solid',
+    borderRightColor: colors.sidebarBorder,
+    backgroundColor: colors.sidebar,
+  },
+})
 
 const meta = {
   title: 'Notion/Legacy/Sidebar',
@@ -17,7 +32,7 @@ const meta = {
   },
   decorators: [
     (Story) => (
-      <div className="flex h-[640px] w-[260px] border-r border-sidebar-border bg-sidebar">
+      <div {...sx(styles.frame)}>
         <Story />
       </div>
     ),

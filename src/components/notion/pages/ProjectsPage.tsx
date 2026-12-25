@@ -1,5 +1,6 @@
 'use client'
 
+import * as stylex from '@stylexjs/stylex'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowUpRight, Search } from '@/components/icons/pulso'
@@ -15,9 +16,26 @@ import { getProjectsForList, type ProjectListId, projects } from '@/data/portfol
 import { type Lang, translations } from '@/i18n/translations'
 import { projectHref } from '@/lib/portfolio-route'
 import { type ProjectShelf, projectMatchesShelf } from '@/lib/project-shelves'
+import { sx } from '@/lib/sx'
+import { shared } from '@/styles/shared.stylex'
 import { NotionLink } from '../NotionLink'
 import { getProjectListLabel } from '../nav'
 import { PageCtaPanel } from '../PageCtaPanel'
+
+const styles = stylex.create({
+  ctaPad: {
+    paddingInline: '1rem',
+    '@media (min-width: 640px)': {
+      paddingInline: '1.5rem',
+    },
+    '@media (min-width: 1024px)': {
+      paddingInline: '2.5rem',
+    },
+  },
+  spacer: {
+    height: '3rem',
+  },
+})
 
 type ProjectsPageProps = {
   lang: Lang
@@ -167,7 +185,7 @@ export function ProjectsPage({ lang, projectList }: ProjectsPageProps) {
                       className="streaming-btn streaming-btn--ghost"
                     >
                       {copy.visit}
-                      <ArrowUpRight className="h-4 w-4" aria-hidden />
+                      <ArrowUpRight {...sx(shared.iconSm)} aria-hidden />
                     </ExternalLink>
                   ) : null}
                 </div>
@@ -223,11 +241,11 @@ export function ProjectsPage({ lang, projectList }: ProjectsPageProps) {
         </ScrollReveal>
 
         <ScrollReveal delay={90}>
-          <div className="px-4 sm:px-6 lg:px-10">
+          <div {...sx(styles.ctaPad)}>
             <PageCtaPanel lang={lang} />
           </div>
         </ScrollReveal>
-        <div className="h-12" aria-hidden />
+        <div {...sx(styles.spacer)} aria-hidden />
       </div>
     </div>
   )

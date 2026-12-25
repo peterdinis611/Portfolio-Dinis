@@ -1,6 +1,61 @@
+'use client'
+
+import * as stylex from '@stylexjs/stylex'
 import { useEffect, useState } from 'react'
 import type { NoteTocItem } from '@/lib/note-blocks'
-import { cn } from '@/lib/utils'
+import { sx } from '@/lib/sx'
+import { colors } from '@/styles/tokens.stylex'
+
+const styles = stylex.create({
+  title: {
+    marginBottom: '0.5rem',
+    fontSize: 11,
+    fontWeight: 600,
+    letterSpacing: '0.08em',
+    color: colors.mutedForeground,
+    textTransform: 'uppercase',
+  },
+  list: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '0.25rem',
+    borderLeftWidth: 1,
+    borderLeftStyle: 'solid',
+    borderLeftColor: {
+      default: 'rgba(55,53,47,0.12)',
+      [stylex.when.ancestor('[class~="dark"]')]: 'rgba(255,255,255,0.12)',
+    },
+  },
+  link: {
+    display: 'block',
+    borderLeftWidth: 2,
+    borderLeftStyle: 'solid',
+    paddingBlock: '0.25rem',
+    fontSize: 12.5,
+    lineHeight: 1.375,
+    transitionProperty: 'color, border-color',
+    transitionDuration: '150ms',
+  },
+  linkH2: {
+    paddingLeft: '0.75rem',
+  },
+  linkH3: {
+    paddingLeft: '1rem',
+  },
+  linkActive: {
+    marginLeft: -1,
+    borderLeftColor: 'var(--primary)',
+    fontWeight: 500,
+    color: colors.foreground,
+  },
+  linkIdle: {
+    borderLeftColor: 'transparent',
+    color: {
+      default: colors.mutedForeground,
+      ':hover': colors.foreground,
+    },
+  },
+})
 
 export function NoteToc({
   items,
@@ -39,11 +94,9 @@ export function NoteToc({
   if (items.length < 2) return null
 
   return (
-    <nav className={cn('note-toc', className)} aria-label={title}>
-      <p className="mb-2 text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
-        {title}
-      </p>
-      <ol className="space-y-1 border-l border-[rgba(55,53,47,0.12)] dark:border-[rgba(255,255,255,0.12)]">
+    <nav {...sx('note-toc', className)} aria-label={title}>
+      <p {...sx(styles.title)}>{title}</p>
+      <ol {...sx(styles.list)}>
         {items.map((item) => (
           <li key={item.id}>
             <a
@@ -58,12 +111,10 @@ export function NoteToc({
                 const next = `${window.location.pathname}${window.location.search}#${item.id}`
                 window.history.replaceState(null, '', next)
               }}
-              className={cn(
-                'block border-l-2 py-1 text-[12.5px] leading-snug transition-colors',
-                item.level === 3 ? 'pl-4' : 'pl-3',
-                activeId === item.id
-                  ? '-ml-px border-[var(--primary)] font-medium text-foreground'
-                  : 'border-transparent text-muted-foreground hover:text-foreground',
+              {...sx(
+                styles.link,
+                item.level === 3 ? styles.linkH3 : styles.linkH2,
+                activeId === item.id ? styles.linkActive : styles.linkIdle,
               )}
             >
               {item.text}

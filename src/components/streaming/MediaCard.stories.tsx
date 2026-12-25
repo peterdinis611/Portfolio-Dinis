@@ -33,7 +33,7 @@ export const Landscape: Story = {
 
 export const Shelf: Story = {
   render: () => (
-    <div className="flex gap-4 overflow-x-auto p-4">
+    <div style={{ display: 'flex', gap: '1rem', overflowX: 'auto', padding: '1rem' }}>
       {projects.map((item) => (
         <MediaCard
           key={item.id}

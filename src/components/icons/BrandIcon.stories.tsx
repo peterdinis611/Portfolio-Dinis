@@ -1,5 +1,31 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import * as stylex from '@stylexjs/stylex'
+import { sx } from '@/lib/sx'
+import { colors } from '@/styles/tokens.stylex'
 import { BrandIcon } from './BrandIcon'
+
+const styles = stylex.create({
+  icon: {
+    height: '2rem',
+    width: '2rem',
+  },
+  stack: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: '1rem',
+  },
+  item: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    gap: '0.375rem',
+  },
+  label: {
+    fontSize: 11,
+    color: colors.mutedForeground,
+  },
+})
 
 const meta = {
   title: 'Icons/BrandIcon',
@@ -7,7 +33,7 @@ const meta = {
   args: {
     slug: 'react',
     label: 'React',
-    className: 'h-8 w-8',
+    className: sx(styles.icon).className,
   },
   argTypes: {
     slug: {
@@ -37,7 +63,7 @@ export const React: Story = {}
 
 export const Stack: Story = {
   render: () => (
-    <div className="flex flex-wrap items-center gap-4">
+    <div {...sx(styles.stack)}>
       {[
         'react',
         'typescript',
@@ -52,9 +78,9 @@ export const Stack: Story = {
         'docker',
         'github',
       ].map((slug) => (
-        <div key={slug} className="flex flex-col items-center gap-1.5">
-          <BrandIcon slug={slug} className="h-8 w-8" label={slug} />
-          <span className="text-[11px] text-muted-foreground">{slug}</span>
+        <div key={slug} {...sx(styles.item)}>
+          <BrandIcon slug={slug} className={sx(styles.icon).className} label={slug} />
+          <span {...sx(styles.label)}>{slug}</span>
         </div>
       ))}
     </div>

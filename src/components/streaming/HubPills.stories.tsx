@@ -16,7 +16,10 @@ const meta = {
   },
   decorators: [
     (Story) => (
-      <div className="streaming-app streaming-home__hub bg-background px-6 py-8">
+      <div
+        className="streaming-app streaming-home__hub"
+        style={{ background: 'var(--background)', padding: '2rem 1.5rem' }}
+      >
         <Story />
       </div>
     ),

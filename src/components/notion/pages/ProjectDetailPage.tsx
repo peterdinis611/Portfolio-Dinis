@@ -1,5 +1,6 @@
 'use client'
 
+import * as stylex from '@stylexjs/stylex'
 import { BrandIcon } from '@/components/icons/BrandIcon'
 import { ArrowUpRight, Info, Play } from '@/components/icons/pulso'
 import { ContentRow } from '@/components/streaming/ContentRow'
@@ -12,8 +13,30 @@ import { projectMeta, projectPageUi } from '@/i18n/portfolio-template'
 import { type Lang, translations } from '@/i18n/translations'
 import { pageHref, projectHref } from '@/lib/portfolio-route'
 import { moreLikeThis, projectGenres, projectPlayTarget } from '@/lib/project-shelves'
+import { sx } from '@/lib/sx'
+import { shared } from '@/styles/shared.stylex'
 import { NotionLink } from '../NotionLink'
 import { PageCtaPanel } from '../PageCtaPanel'
+
+const styles = stylex.create({
+  githubBtn: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '0.5rem',
+  },
+  ctaPad: {
+    paddingInline: '1rem',
+    '@media (min-width: 640px)': {
+      paddingInline: '1.5rem',
+    },
+    '@media (min-width: 1024px)': {
+      paddingInline: '2.5rem',
+    },
+  },
+  spacer: {
+    height: '3rem',
+  },
+})
 
 function scrollToDetails() {
   const pane = document.getElementById('main-content')
@@ -86,7 +109,7 @@ export function ProjectDetailPage({ lang, projectId }: { lang: Lang; projectId: 
           <div className="streaming-title__actions">
             {play ? (
               <ExternalLink href={play.href} className="streaming-btn streaming-btn--play">
-                <Play className="h-4 w-4" solid aria-hidden />
+                <Play {...sx(shared.iconSm)} solid aria-hidden />
                 {copy.play}
               </ExternalLink>
             ) : (
@@ -94,7 +117,7 @@ export function ProjectDetailPage({ lang, projectId }: { lang: Lang; projectId: 
                 href={pageHref(lang, 'contact')}
                 className="streaming-btn streaming-btn--play"
               >
-                <Play className="h-4 w-4" solid aria-hidden />
+                <Play {...sx(shared.iconSm)} solid aria-hidden />
                 {copy.play}
               </NotionLink>
             )}
@@ -103,7 +126,7 @@ export function ProjectDetailPage({ lang, projectId }: { lang: Lang; projectId: 
               className="streaming-btn streaming-btn--ghost streaming-btn--more"
               onClick={scrollToDetails}
             >
-              <Info className="h-4 w-4" aria-hidden />
+              <Info {...sx(shared.iconSm)} aria-hidden />
               {copy.more}
             </button>
           </div>
@@ -140,13 +163,13 @@ export function ProjectDetailPage({ lang, projectId }: { lang: Lang; projectId: 
             {project.liveUrl ? (
               <ExternalLink href={project.liveUrl} className="streaming-btn streaming-btn--ghost">
                 {pageUi.liveDemo}
-                <ArrowUpRight className="h-4 w-4" aria-hidden />
+                <ArrowUpRight {...sx(shared.iconSm)} aria-hidden />
               </ExternalLink>
             ) : null}
             {project.githubUrl ? (
               <ExternalLink
                 href={project.githubUrl}
-                className="streaming-btn streaming-btn--ghost inline-flex items-center gap-2"
+                {...sx(styles.githubBtn, 'streaming-btn streaming-btn--ghost')}
               >
                 <BrandIcon slug="github" size={16} label="GitHub" theme="dark" />
                 GitHub
@@ -175,10 +198,10 @@ export function ProjectDetailPage({ lang, projectId }: { lang: Lang; projectId: 
           </ContentRow>
         ) : null}
 
-        <div className="px-4 sm:px-6 lg:px-10">
+        <div {...sx(styles.ctaPad)}>
           <PageCtaPanel lang={lang} />
         </div>
-        <div className="h-12" aria-hidden />
+        <div {...sx(styles.spacer)} aria-hidden />
       </div>
     </div>
   )

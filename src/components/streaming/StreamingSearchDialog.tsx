@@ -37,6 +37,8 @@ import { decodeEmail } from '@/lib/email'
 import type { PortfolioRoute } from '@/lib/portfolio-route'
 import { searchPortfolio } from '@/lib/portfolio-search'
 import { cn } from '@/lib/utils'
+import { sx } from '@/lib/sx'
+import { shared } from '@/styles/shared.stylex'
 import { CoverImage, LANDSCAPE_SIZES } from './CoverImage'
 
 const PAGE_ICONS: Partial<Record<NotionPageId, PulsoIcon>> = {
@@ -104,7 +106,7 @@ export function StreamingSearchDialog({
     return {
       id: `page-${page.id}`,
       group: 'pages' as const,
-      icon: <Icon className="h-4 w-4" strokeWidth={1.75} aria-hidden />,
+      icon: <Icon {...sx(shared.iconSm)} strokeWidth={1.75} aria-hidden />,
       title: page.label,
       subtitle: ui.notionPages,
       run: () => go({ page: page.id }),
@@ -116,7 +118,7 @@ export function StreamingSearchDialog({
     return {
       id: `project-${project.id}`,
       group: 'projects' as const,
-      icon: <Rocket className="h-4 w-4" strokeWidth={1.75} aria-hidden />,
+      icon: <Rocket {...sx(shared.iconSm)} strokeWidth={1.75} aria-hidden />,
       title: project.name,
       subtitle: project.tech,
       coverSrc: cover?.src,
@@ -129,7 +131,7 @@ export function StreamingSearchDialog({
   const noteItems: SearchItem[] = notes.map((note) => ({
     id: `note-${note.id}`,
     group: 'notes' as const,
-    icon: <NotebookPen className="h-4 w-4" strokeWidth={1.75} aria-hidden />,
+    icon: <NotebookPen {...sx(shared.iconSm)} strokeWidth={1.75} aria-hidden />,
     title: note.title[lang],
     subtitle: note.summary[lang],
     run: () => go({ page: 'notes', noteId: note.id }),
@@ -141,9 +143,9 @@ export function StreamingSearchDialog({
       group: 'actions',
       icon:
         actions.theme === 'dark' ? (
-          <Sun className="h-4 w-4" strokeWidth={1.75} />
+          <Sun {...sx(shared.iconSm)} strokeWidth={1.75} />
         ) : (
-          <Moon className="h-4 w-4" strokeWidth={1.75} />
+          <Moon {...sx(shared.iconSm)} strokeWidth={1.75} />
         ),
       title: ui.cmdToggleTheme,
       subtitle: actions.theme === 'dark' ? ui.themeLight : ui.themeDark,
@@ -155,7 +157,7 @@ export function StreamingSearchDialog({
     {
       id: 'action-lang',
       group: 'actions',
-      icon: <Languages className="h-4 w-4" strokeWidth={1.75} />,
+      icon: <Languages {...sx(shared.iconSm)} strokeWidth={1.75} />,
       title: ui.cmdToggleLang,
       subtitle: lang === 'sk' ? 'EN' : 'SK',
       run: () => {
@@ -166,7 +168,7 @@ export function StreamingSearchDialog({
     {
       id: 'action-animations',
       group: 'actions',
-      icon: <Sparkles className="h-4 w-4" strokeWidth={1.75} />,
+      icon: <Sparkles {...sx(shared.iconSm)} strokeWidth={1.75} />,
       title: ui.cmdToggleAnimations,
       subtitle: actions.animations === 'on' ? ui.animationsOff : ui.animationsOn,
       run: () => {
@@ -177,7 +179,7 @@ export function StreamingSearchDialog({
     {
       id: 'action-email',
       group: 'actions',
-      icon: <Copy className="h-4 w-4" strokeWidth={1.75} />,
+      icon: <Copy {...sx(shared.iconSm)} strokeWidth={1.75} />,
       title: copied ? ui.cmdEmailCopied : ui.cmdCopyEmail,
       run: () => {
         void navigator.clipboard.writeText(decodeEmail()).then(() => {
@@ -189,14 +191,14 @@ export function StreamingSearchDialog({
     {
       id: 'action-cv',
       group: 'actions',
-      icon: <FileText className="h-4 w-4" strokeWidth={1.75} />,
+      icon: <FileText {...sx(shared.iconSm)} strokeWidth={1.75} />,
       title: ui.cmdOpenCv,
       run: () => go({ page: 'cv' }),
     },
     {
       id: 'action-print',
       group: 'actions',
-      icon: <Printer className="h-4 w-4" strokeWidth={1.75} />,
+      icon: <Printer {...sx(shared.iconSm)} strokeWidth={1.75} />,
       title: ui.cmdPrintCv,
       run: () => {
         go({ page: 'cv' })
@@ -215,7 +217,7 @@ export function StreamingSearchDialog({
           return {
             id: `result-${result.page}-${result.projectId ?? ''}-${result.noteId ?? ''}-${result.title}`,
             group: 'results',
-            icon: <Icon className="h-4 w-4" strokeWidth={1.75} aria-hidden />,
+            icon: <Icon {...sx(shared.iconSm)} strokeWidth={1.75} aria-hidden />,
             title: result.title,
             subtitle: result.subtitle,
             query: result.query,
@@ -271,7 +273,7 @@ export function StreamingSearchDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         overlayClassName="streaming-search-overlay"
-        className="streaming-search-dialog top-[6vh] w-[min(56rem,calc(100vw-1.25rem))] border-0 bg-transparent p-0 shadow-none sm:max-w-none"
+        className="streaming-search-dialog"
         aria-describedby={undefined}
       >
         <DialogTitle className="sr-only">{ui.notionQuickFind}</DialogTitle>
@@ -315,7 +317,12 @@ export function StreamingSearchDialog({
           <div ref={listRef} className="streaming-search__body">
             {trimmed && items.length === 0 ? (
               <div className="streaming-search__empty" role="status">
-                <SearchX className="h-8 w-8 text-white/35" strokeWidth={1.5} aria-hidden />
+                <SearchX
+                  {...sx(shared.iconMd)}
+                  strokeWidth={1.5}
+                  aria-hidden
+                  style={{ width: '2rem', height: '2rem', color: 'rgba(255,255,255,0.35)' }}
+                />
                 <p className="streaming-search__empty-title">
                   {ui.notionSearchEmptyTitle.replace('{query}', trimmed)}
                 </p>

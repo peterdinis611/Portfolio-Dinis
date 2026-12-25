@@ -1,7 +1,32 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import * as stylex from '@stylexjs/stylex'
+import { sx } from '@/lib/sx'
+import { colors } from '@/styles/tokens.stylex'
 import { EmailDisplay } from './EmailDisplay'
 import { ExternalLink } from './ExternalLink'
 import { MailtoLink } from './MailtoLink'
+
+const styles = stylex.create({
+  emailStack: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '0.75rem',
+    fontSize: 15,
+  },
+  medium: {
+    fontWeight: 500,
+  },
+  link: {
+    color: colors.primary,
+    textDecorationLine: 'underline',
+  },
+  external: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '0.5rem',
+    fontSize: 15,
+  },
+})
 
 const meta = {
   title: 'UI/Links',
@@ -15,13 +40,13 @@ type Story = StoryObj
 
 export const Email: Story = {
   render: () => (
-    <div className="space-y-3 text-[15px]">
+    <div {...sx(styles.emailStack)}>
       <p>
-        Display: <EmailDisplay className="font-medium" />
+        Display: <EmailDisplay className={sx(styles.medium).className} />
       </p>
       <p>
         Mailto:{' '}
-        <MailtoLink className="text-primary underline">
+        <MailtoLink className={sx(styles.link).className}>
           <EmailDisplay />
         </MailtoLink>
       </p>
@@ -31,13 +56,13 @@ export const Email: Story = {
 
 export const External: Story = {
   render: () => (
-    <div className="flex flex-col gap-2 text-[15px]">
-      <ExternalLink href="https://github.com/peterdinis611" className="text-primary underline">
+    <div {...sx(styles.external)}>
+      <ExternalLink href="https://github.com/peterdinis611" className={sx(styles.link).className}>
         GitHub
       </ExternalLink>
       <ExternalLink
         href="https://www.linkedin.com/in/peter-dinis-58520b214/"
-        className="text-primary underline"
+        className={sx(styles.link).className}
       >
         LinkedIn
       </ExternalLink>

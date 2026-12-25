@@ -1,10 +1,27 @@
+import * as stylex from '@stylexjs/stylex'
 import { profile } from '../../data/portfolio'
 import {
   profileAvatar,
   profileAvatarJpgSrcSet,
   profileAvatarWebpSrcSet,
 } from '../../lib/profile-image'
-import { cn } from '../../lib/utils'
+import { sx } from '../../lib/sx'
+
+const styles = stylex.create({
+  picture: {
+    position: 'relative',
+    display: 'block',
+    overflow: 'hidden',
+  },
+  img: {
+    display: 'block',
+    height: '100%',
+    width: '100%',
+    backgroundColor: '#fff',
+    objectFit: 'cover',
+    objectPosition: 'center',
+  },
+})
 
 type ProfilePhotoProps = {
   className?: string
@@ -19,7 +36,7 @@ type ProfilePhotoProps = {
 
 export function ProfilePhoto({ className, priority = false, sizes = '2.5rem' }: ProfilePhotoProps) {
   return (
-    <picture className={cn('relative block overflow-hidden', className)}>
+    <picture {...sx(styles.picture, className)}>
       <source type="image/webp" srcSet={profileAvatarWebpSrcSet} sizes={sizes} />
       <img
         src={profileAvatar.jpg[256]}
@@ -28,7 +45,7 @@ export function ProfilePhoto({ className, priority = false, sizes = '2.5rem' }: 
         alt={profile.name}
         width={256}
         height={256}
-        className="block h-full w-full bg-white object-cover object-center"
+        {...sx(styles.img)}
         loading={priority ? 'eager' : 'lazy'}
         fetchPriority={priority ? 'high' : 'auto'}
         decoding="async"

@@ -1,6 +1,38 @@
+import * as stylex from '@stylexjs/stylex'
 import { type Lang, type Theme, translations } from '@/i18n/translations'
 import type { PortfolioRoute } from '@/lib/portfolio-route'
+import { sx } from '@/lib/sx'
 import { routeToVaultFile } from '@/lib/vault-path'
+import { colors, fonts } from '@/styles/tokens.stylex'
+
+const styles = stylex.create({
+  bar: {
+    display: 'flex',
+    height: '1.75rem',
+    flexShrink: 0,
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderTopWidth: 1,
+    borderTopStyle: 'solid',
+    borderTopColor: colors.border,
+    paddingInline: '0.75rem',
+    fontFamily: fonts.mono,
+    fontSize: 10,
+    color: colors.mutedForeground,
+    backgroundColor: 'var(--sidebar)',
+  },
+  file: {
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+  },
+  meta: {
+    display: 'flex',
+    flexShrink: 0,
+    alignItems: 'center',
+    gap: '0.5rem',
+  },
+})
 
 type NotionStatusBarProps = {
   lang: Lang
@@ -13,12 +45,9 @@ export function NotionStatusBar({ lang, theme, route }: NotionStatusBarProps) {
   const file = routeToVaultFile(route)
 
   return (
-    <footer
-      className="flex h-7 shrink-0 items-center justify-between border-t border-border px-3 font-mono text-[10px] text-muted-foreground"
-      style={{ background: 'var(--sidebar)' }}
-    >
-      <span className="truncate">{file}</span>
-      <span className="flex shrink-0 items-center gap-2">
+    <footer {...sx(styles.bar)}>
+      <span {...sx(styles.file)}>{file}</span>
+      <span {...sx(styles.meta)}>
         <span>{lang.toUpperCase()}</span>
         <span aria-hidden>·</span>
         <span>{theme === 'dark' ? ui.themeDark : ui.themeLight}</span>

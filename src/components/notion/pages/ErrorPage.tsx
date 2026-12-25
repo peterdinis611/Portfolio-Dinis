@@ -1,8 +1,10 @@
 'use client'
 
+import * as stylex from '@stylexjs/stylex'
 import { motion } from 'motion/react'
 import { type Lang, translations } from '@/i18n/translations'
 import { pageHref } from '@/lib/portfolio-route'
+import { sx } from '@/lib/sx'
 import { BlockText, PageShell, PageTitle } from '../blocks'
 import { getNotionPages } from '../nav'
 import { BlockCalloutRich, BlockQuote } from '../notion-blocks'
@@ -18,6 +20,18 @@ import {
   staggerContainer,
   staggerItem,
 } from './status-page-parts'
+
+const styles = stylex.create({
+  quote: {
+    marginTop: '1.5rem',
+  },
+  retry: {
+    marginTop: '1.25rem',
+  },
+  tip: {
+    marginTop: '1rem',
+  },
+})
 
 type ErrorPageProps = {
   lang: Lang
@@ -60,17 +74,17 @@ export function ErrorPage({ lang, error, demo = false, onRetry }: ErrorPageProps
 
           {detail ? <StatusDetail label={ui.notionErrorDetailLabel} value={detail} /> : null}
 
-          <motion.div variants={staggerItem} className="mt-6">
+          <motion.div variants={staggerItem} {...sx(styles.quote)}>
             <BlockQuote>{ui.notionErrorQuote}</BlockQuote>
           </motion.div>
 
           {handleRetry ? (
-            <div className="mt-5">
+            <div {...sx(styles.retry)}>
               <StatusRetryButton label={ui.notionErrorRetry} onClick={handleRetry} />
             </div>
           ) : null}
 
-          <motion.div variants={staggerItem} className="mt-4">
+          <motion.div variants={staggerItem} {...sx(styles.tip)}>
             <BlockCalloutRich title={ui.notionErrorTipTitle} variant="warning">
               {ui.notionErrorTipBody}
             </BlockCalloutRich>

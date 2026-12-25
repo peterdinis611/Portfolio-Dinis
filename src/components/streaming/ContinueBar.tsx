@@ -6,6 +6,8 @@ import { NotionLink } from '@/components/notion/NotionLink'
 import type { Lang } from '@/i18n/translations'
 import { type ContinueItem, readContinue, requestContinueRestore } from '@/lib/continue-browsing'
 import { cn } from '@/lib/utils'
+import { sx } from '@/lib/sx'
+import { shared } from '@/styles/shared.stylex'
 
 type ContinueBarProps = {
   lang: Lang
@@ -54,7 +56,7 @@ export function ContinueBar({ lang, className }: ContinueBarProps) {
           onPointerDown={() => requestContinueRestore(item.href, item.progress)}
         >
           <NotionLink href={item.href} className="streaming-continue__link">
-            <Play className="h-3.5 w-3.5" solid aria-hidden />
+            <Play {...sx(shared.iconXs)} solid aria-hidden />
             <span className="streaming-continue__kicker">{copy.kicker}</span>
             <span className="streaming-continue__title">{item.title}</span>
           </NotionLink>
@@ -65,7 +67,7 @@ export function ContinueBar({ lang, className }: ContinueBarProps) {
           onClick={() => setDismissed(true)}
           aria-label={copy.dismiss}
         >
-          <X className="h-3.5 w-3.5" aria-hidden />
+          <X {...sx(shared.iconXs)} aria-hidden />
         </button>
       </div>
     </div>

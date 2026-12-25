@@ -1,5 +1,24 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import * as stylex from '@stylexjs/stylex'
+import { sx } from '@/lib/sx'
+import { colors } from '@/styles/tokens.stylex'
 import { PageCover } from './PageCover'
+
+const styles = stylex.create({
+  stack: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '1rem',
+    backgroundColor: colors.background,
+    padding: '1rem',
+  },
+  label: {
+    marginBottom: '0.25rem',
+    fontSize: 12,
+    fontWeight: 500,
+    color: colors.mutedForeground,
+  },
+})
 
 const meta = {
   title: 'Notion/PageCover',
@@ -14,13 +33,7 @@ const meta = {
     },
     projectId: {
       control: 'select',
-      options: [
-        undefined,
-        'scribe-notes',
-        'boom-scope',
-        'pulse-apiclient',
-        'spst-kniznica',
-      ],
+      options: [undefined, 'scribe-notes', 'boom-scope', 'pulse-apiclient', 'spst-kniznica'],
     },
   },
 } satisfies Meta<typeof PageCover>
@@ -47,10 +60,10 @@ export const ProjectDetail: Story = {
 export const AllVariants: Story = {
   args: { variant: 'about' },
   render: () => (
-    <div className="space-y-4 bg-background p-4">
+    <div {...sx(styles.stack)}>
       {(['about', 'tech', 'experience', 'projects', 'contact'] as const).map((variant) => (
         <div key={variant}>
-          <p className="mb-1 text-[12px] font-medium text-muted-foreground">{variant}</p>
+          <p {...sx(styles.label)}>{variant}</p>
           <PageCover variant={variant} />
         </div>
       ))}

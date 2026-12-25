@@ -21,7 +21,10 @@ const meta = {
       )
       window.dispatchEvent(new Event('portfolio:continue'))
       return (
-        <div className="streaming-app relative min-h-[240px] bg-background">
+        <div
+          className="streaming-app"
+          style={{ position: 'relative', minHeight: 240, background: 'var(--background)' }}
+        >
           <Story />
         </div>
       )

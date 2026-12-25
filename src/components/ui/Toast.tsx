@@ -1,5 +1,6 @@
 'use client'
 
+import * as stylex from '@stylexjs/stylex'
 import { AnimatePresence, motion } from 'motion/react'
 import {
   createContext,
@@ -12,7 +13,8 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 import { useMotionDisabled } from '@/hooks/useMotionDisabled'
-import { cn } from '@/lib/utils'
+import { sx } from '@/lib/sx'
+import { colors } from '@/styles/tokens.stylex'
 
 export type ToastPayload = {
   id?: string
@@ -32,6 +34,84 @@ type ToastContextValue = {
 const ToastContext = createContext<ToastContextValue | null>(null)
 
 let toastSeq = 0
+
+const styles = stylex.create({
+  viewport: {
+    pointerEvents: 'none',
+    position: 'fixed',
+    left: 0,
+    right: 0,
+    bottom: '1.25rem',
+    zIndex: 2147483001,
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    gap: '0.5rem',
+    paddingInline: '1rem',
+    '@media print': {
+      display: 'none',
+    },
+  },
+  toast: {
+    pointerEvents: 'auto',
+    width: '100%',
+    maxWidth: '24rem',
+    borderRadius: 8,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: {
+      default: 'rgba(55,53,47,0.12)',
+      [stylex.when.ancestor('[class~="dark"]')]: 'rgba(255,255,255,0.12)',
+    },
+    backgroundColor: 'color-mix(in srgb, var(--editor-surface) 94%, var(--primary))',
+    paddingInline: '0.875rem',
+    paddingBlock: '0.75rem',
+    boxShadow: '0 12px 40px -18px rgba(15,40,42,0.55)',
+  },
+  row: {
+    display: 'flex',
+    alignItems: 'flex-start',
+    gap: '0.625rem',
+  },
+  icon: {
+    marginTop: '0.125rem',
+    fontSize: 18,
+    lineHeight: 1,
+  },
+  copy: {
+    minWidth: 0,
+  },
+  title: {
+    fontSize: 14,
+    fontWeight: 600,
+    letterSpacing: '-0.01em',
+    color: colors.foreground,
+  },
+  description: {
+    marginTop: '0.125rem',
+    fontSize: 13,
+    lineHeight: 1.375,
+    color: colors.mutedForeground,
+  },
+  close: {
+    marginLeft: 'auto',
+    flexShrink: 0,
+    borderRadius: 4,
+    paddingInline: '0.375rem',
+    paddingBlock: '0.125rem',
+    fontSize: 12,
+    color: {
+      default: colors.mutedForeground,
+      ':hover': colors.foreground,
+    },
+    backgroundColor: {
+      default: 'transparent',
+      ':hover': 'rgba(55,53,47,0.08)',
+    },
+    transitionProperty: 'color, background-color',
+    transitionDuration: '150ms',
+  },
+})
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([])
@@ -72,10 +152,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       {mounted
         ? createPortal(
-            <div
-              className="pointer-events-none fixed inset-x-0 bottom-5 z-[2147483001] flex flex-col items-center gap-2 px-4 print:hidden"
-              aria-live="polite"
-            >
+            <div {...sx(styles.viewport)} aria-live="polite">
               <AnimatePresence mode="sync">
                 {items.map((item) => (
                   <motion.div
@@ -89,30 +166,22 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                         ? { duration: 0 }
                         : { type: 'spring', stiffness: 420, damping: 28, mass: 0.7 }
                     }
-                    className={cn(
-                      'pointer-events-auto w-full max-w-sm rounded-[8px] border border-[rgba(55,53,47,0.12)]',
-                      'bg-[color-mix(in_srgb,var(--editor-surface)_94%,var(--primary))] px-3.5 py-3 shadow-[0_12px_40px_-18px_rgba(15,40,42,0.55)]',
-                      'dark:border-[rgba(255,255,255,0.12)]',
-                    )}
+                    {...sx(styles.toast)}
                   >
-                    <div className="flex items-start gap-2.5">
-                      <span className="mt-0.5 text-[18px] leading-none" aria-hidden>
+                    <div {...sx(styles.row)}>
+                      <span {...sx(styles.icon)} aria-hidden>
                         {item.icon ?? '✨'}
                       </span>
-                      <div className="min-w-0">
-                        <p className="text-[14px] font-semibold tracking-[-0.01em] text-foreground">
-                          {item.title}
-                        </p>
+                      <div {...sx(styles.copy)}>
+                        <p {...sx(styles.title)}>{item.title}</p>
                         {item.description ? (
-                          <p className="mt-0.5 text-[13px] leading-snug text-muted-foreground">
-                            {item.description}
-                          </p>
+                          <p {...sx(styles.description)}>{item.description}</p>
                         ) : null}
                       </div>
                       <button
                         type="button"
                         onClick={() => dismiss(item.id)}
-                        className="ml-auto shrink-0 rounded-[4px] px-1.5 py-0.5 text-[12px] text-muted-foreground transition-colors hover:bg-[rgba(55,53,47,0.08)] hover:text-foreground dark:hover:bg-[rgba(255,255,255,0.08)]"
+                        {...sx(styles.close)}
                         aria-label="Close"
                       >
                         ✕

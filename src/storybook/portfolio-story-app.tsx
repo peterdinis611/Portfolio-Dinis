@@ -12,7 +12,7 @@ export function PortfolioStoryApp() {
   const route = parsePortfolioRoute(pathname)
 
   return (
-    <div className="h-[100dvh] overflow-hidden">
+    <div style={{ height: '100dvh', overflow: 'hidden' }}>
       <StreamingShell locale={locale}>
         <NotionPageView lang={locale} route={route} />
       </StreamingShell>

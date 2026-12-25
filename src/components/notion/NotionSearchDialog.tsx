@@ -1,5 +1,6 @@
 'use client'
 
+import * as stylex from '@stylexjs/stylex'
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Copy,
@@ -22,9 +23,171 @@ import { celebrateCvExport } from '@/lib/cv-celebrate'
 import { decodeEmail } from '@/lib/email'
 import type { PortfolioRoute } from '@/lib/portfolio-route'
 import { searchPortfolio } from '@/lib/portfolio-search'
-import { cn } from '@/lib/utils'
+import { sx } from '@/lib/sx'
+import { shared } from '@/styles/shared.stylex'
+import { colors } from '@/styles/tokens.stylex'
 import { getNotionPages } from './nav'
 import { ProjectIcon } from './ProjectIcon'
+
+const styles = stylex.create({
+  dialog: {
+    gap: 0,
+    overflow: 'hidden',
+    padding: 0,
+    maxWidth: {
+      default: null,
+      '@media (min-width: 640px)': '32rem',
+    },
+  },
+  searchRow: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '0.5rem',
+    borderBottomWidth: 1,
+    borderBottomStyle: 'solid',
+    borderBottomColor: colors.border,
+    paddingInline: '0.75rem',
+  },
+  searchIcon: {
+    width: '0.875rem',
+    height: '0.875rem',
+    flexShrink: 0,
+    color: colors.mutedForeground,
+  },
+  input: {
+    height: '2.75rem',
+    width: '100%',
+    backgroundColor: 'transparent',
+    fontSize: 14,
+    outline: 'none',
+    '::placeholder': {
+      color: colors.mutedForeground,
+    },
+  },
+  esc: {
+    display: {
+      default: 'none',
+      '@media (min-width: 640px)': 'inline',
+    },
+    borderRadius: '0.25rem',
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: colors.border,
+    paddingInline: '0.375rem',
+    paddingBlock: '0.125rem',
+    fontFamily: 'var(--font-mono)',
+    fontSize: 10,
+    color: colors.mutedForeground,
+  },
+  list: {
+    maxHeight: 'min(28rem, 55vh)',
+    overflowY: 'auto',
+    padding: '0.5rem',
+  },
+  empty: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    paddingInline: '1rem',
+    paddingBlock: '2rem',
+    textAlign: 'center',
+  },
+  emptyIcon: {
+    marginBottom: '0.75rem',
+    display: 'flex',
+    height: '2.5rem',
+    width: '2.5rem',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: colors.border,
+    backgroundColor: 'color-mix(in srgb, var(--muted) 40%, transparent)',
+    color: colors.mutedForeground,
+  },
+  emptyTitle: {
+    fontSize: 13,
+    fontWeight: 600,
+    color: colors.foreground,
+  },
+  emptyBody: {
+    marginTop: '0.375rem',
+    maxWidth: '15rem',
+    fontSize: 11,
+    lineHeight: 1.625,
+    color: colors.mutedForeground,
+  },
+  results: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 1,
+  },
+  groupLabel: {
+    paddingInline: '0.5rem',
+    paddingTop: '0.5rem',
+    paddingBottom: '0.25rem',
+    fontSize: 11,
+    fontWeight: 500,
+    color: colors.mutedForeground,
+  },
+  item: {
+    display: 'flex',
+    width: '100%',
+    alignItems: 'flex-start',
+    gap: '0.625rem',
+    borderRadius: 6,
+    paddingInline: '0.5rem',
+    paddingBlock: '0.375rem',
+    textAlign: 'left',
+  },
+  itemSelected: {
+    backgroundColor: 'color-mix(in srgb, var(--muted) 90%, transparent)',
+  },
+  itemIdle: {
+    backgroundColor: {
+      default: 'transparent',
+      ':hover': 'color-mix(in srgb, var(--muted) 70%, transparent)',
+    },
+  },
+  itemIcon: {
+    marginTop: '0.125rem',
+    display: 'flex',
+    height: '1.25rem',
+    width: '1.25rem',
+    flexShrink: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+    color: colors.mutedForeground,
+  },
+  itemBody: {
+    minWidth: 0,
+    flex: 1,
+  },
+  itemTitle: {
+    display: 'block',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+    fontSize: 14,
+    color: colors.foreground,
+  },
+  itemSubtitle: {
+    display: 'block',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+    fontSize: 12,
+    color: colors.mutedForeground,
+  },
+  hint: {
+    marginTop: '0.5rem',
+    paddingInline: '0.5rem',
+    paddingBottom: '0.25rem',
+    fontSize: 11,
+    lineHeight: 1.625,
+    color: colors.mutedForeground,
+  },
+})
 
 export type CommandPaletteActions = {
   onToggleTheme: () => void
@@ -114,11 +277,7 @@ export function NotionSearchDialog({
       id: 'action-theme',
       group: 'actions',
       icon:
-        actions.theme === 'dark' ? (
-          <Sun className="h-3.5 w-3.5" />
-        ) : (
-          <Moon className="h-3.5 w-3.5" />
-        ),
+        actions.theme === 'dark' ? <Sun {...sx(shared.iconXs)} /> : <Moon {...sx(shared.iconXs)} />,
       title: ui.cmdToggleTheme,
       subtitle: actions.theme === 'dark' ? ui.themeLight : ui.themeDark,
       run: () => {
@@ -129,7 +288,7 @@ export function NotionSearchDialog({
     {
       id: 'action-lang',
       group: 'actions',
-      icon: <Languages className="h-3.5 w-3.5" />,
+      icon: <Languages {...sx(shared.iconXs)} />,
       title: ui.cmdToggleLang,
       subtitle: lang === 'sk' ? 'EN' : 'SK',
       run: () => {
@@ -140,7 +299,7 @@ export function NotionSearchDialog({
     {
       id: 'action-animations',
       group: 'actions',
-      icon: <Sparkles className="h-3.5 w-3.5" />,
+      icon: <Sparkles {...sx(shared.iconXs)} />,
       title: ui.cmdToggleAnimations,
       subtitle: actions.animations === 'on' ? ui.animationsOff : ui.animationsOn,
       run: () => {
@@ -151,7 +310,7 @@ export function NotionSearchDialog({
     {
       id: 'action-email',
       group: 'actions',
-      icon: <Copy className="h-3.5 w-3.5" />,
+      icon: <Copy {...sx(shared.iconXs)} />,
       title: copied ? ui.cmdEmailCopied : ui.cmdCopyEmail,
       run: () => {
         void navigator.clipboard.writeText(decodeEmail()).then(() => {
@@ -163,14 +322,14 @@ export function NotionSearchDialog({
     {
       id: 'action-cv',
       group: 'actions',
-      icon: <FileText className="h-3.5 w-3.5" />,
+      icon: <FileText {...sx(shared.iconXs)} />,
       title: ui.cmdOpenCv,
       run: () => go({ page: 'cv' }),
     },
     {
       id: 'action-print',
       group: 'actions',
-      icon: <Printer className="h-3.5 w-3.5" />,
+      icon: <Printer {...sx(shared.iconXs)} />,
       title: ui.cmdPrintCv,
       run: () => {
         go({ page: 'cv' })
@@ -236,10 +395,10 @@ export function NotionSearchDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-lg">
+      <DialogContent className={sx(styles.dialog).className}>
         <DialogTitle className="sr-only">{ui.notionQuickFind}</DialogTitle>
-        <div className="flex items-center gap-2 border-b border-border px-3" role="search">
-          <Search className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
+        <div {...sx(styles.searchRow)} role="search">
+          <Search {...sx(styles.searchIcon)} aria-hidden />
           <input
             ref={inputRef}
             value={query}
@@ -260,7 +419,7 @@ export function NotionSearchDialog({
               }
             }}
             placeholder={ui.notionSearchHint}
-            className="h-11 w-full bg-transparent text-[14px] outline-none placeholder:text-muted-foreground"
+            {...sx(styles.input)}
             role="combobox"
             aria-label={ui.notionQuickFind}
             aria-expanded={true}
@@ -268,36 +427,28 @@ export function NotionSearchDialog({
             aria-autocomplete="list"
             aria-activedescendant={items[safeIndex] ? `cmd-${items[safeIndex].id}` : undefined}
           />
-          <kbd
-            className="hidden rounded-sm border border-border px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground sm:inline"
-            aria-hidden
-          >
+          <kbd {...sx(styles.esc)} aria-hidden>
             Esc
           </kbd>
         </div>
 
-        <div ref={listRef} className="max-h-[min(28rem,55vh)] overflow-y-auto p-2">
+        <div ref={listRef} {...sx(styles.list)}>
           {trimmed && items.length === 0 ? (
-            <div className="flex flex-col items-center px-4 py-8 text-center" role="status">
-              <div
-                className="mb-3 flex h-10 w-10 items-center justify-center border border-border bg-muted/40 text-muted-foreground"
-                aria-hidden
-              >
-                <SearchX className="h-4 w-4" strokeWidth={1.75} />
+            <div {...sx(styles.empty)} role="status">
+              <div {...sx(styles.emptyIcon)} aria-hidden>
+                <SearchX {...sx(shared.iconSm)} strokeWidth={1.75} />
               </div>
-              <p className="text-[13px] font-semibold text-foreground">
+              <p {...sx(styles.emptyTitle)}>
                 {ui.notionSearchEmptyTitle.replace('{query}', trimmed)}
               </p>
-              <p className="mt-1.5 max-w-[15rem] text-[11px] leading-relaxed text-muted-foreground">
-                {ui.notionSearchEmptyBody}
-              </p>
+              <p {...sx(styles.emptyBody)}>{ui.notionSearchEmptyBody}</p>
             </div>
           ) : (
             <ul
               id="notion-cmd-listbox"
               role="listbox"
               aria-label={ui.notionQuickFind}
-              className="space-y-px"
+              {...sx(styles.results)}
             >
               {items.map((item, index) => {
                 const showHeading = item.group !== lastGroup
@@ -306,10 +457,7 @@ export function NotionSearchDialog({
                 return (
                   <li key={item.id} role="presentation">
                     {showHeading && !trimmed ? (
-                      <p
-                        className="px-2 pt-2 pb-1 text-[11px] font-medium text-muted-foreground"
-                        role="presentation"
-                      >
+                      <p {...sx(styles.groupLabel)} role="presentation">
                         {groupLabel(item.group)}
                       </p>
                     ) : null}
@@ -320,25 +468,23 @@ export function NotionSearchDialog({
                       aria-selected={selected}
                       data-cmd-index={index}
                       data-active={selected ? 'true' : undefined}
-                      className={cn(
-                        'notion-cmd-item group flex w-full items-start gap-2.5 rounded-[6px] px-2 py-1.5 text-left',
-                        selected ? 'bg-muted/90' : 'hover:bg-muted/70',
+                      {...sx(
+                        styles.item,
+                        'notion-cmd-item',
+                        selected ? styles.itemSelected : styles.itemIdle,
                       )}
                       onMouseEnter={() => setActiveIndex(index)}
                       onClick={() => item.run()}
                     >
-                      <span
-                        className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center text-muted-foreground"
-                        aria-hidden
-                      >
+                      <span {...sx(styles.itemIcon)} aria-hidden>
                         {item.icon}
                       </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[14px] text-foreground">
+                      <span {...sx(styles.itemBody)}>
+                        <span {...sx(styles.itemTitle)}>
                           <HighlightedText text={item.title} query={item.query} />
                         </span>
                         {item.subtitle ? (
-                          <span className="block truncate text-[12px] text-muted-foreground">
+                          <span {...sx(styles.itemSubtitle)}>
                             <HighlightedText text={item.subtitle} query={item.query} />
                           </span>
                         ) : null}
@@ -351,10 +497,7 @@ export function NotionSearchDialog({
           )}
 
           {!trimmed ? (
-            <p
-              className="mt-2 px-2 pb-1 text-[11px] leading-relaxed text-muted-foreground"
-              id="notion-cmd-hint"
-            >
+            <p {...sx(styles.hint)} id="notion-cmd-hint">
               {ui.notionSearchIntro}
             </p>
           ) : null}

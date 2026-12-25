@@ -1,4 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import * as stylex from '@stylexjs/stylex'
+import { sx } from '@/lib/sx'
+import { colors } from '@/styles/tokens.stylex'
+
 import {
   BlockBullets,
   BlockCallout,
@@ -13,6 +17,31 @@ import {
   TagList,
 } from './blocks'
 import { ProjectIcon } from './ProjectIcon'
+
+const styles = stylex.create({
+  sideProject: {
+    display: 'inline-flex',
+    borderRadius: 3,
+    backgroundColor: 'rgba(105,64,165,0.16)',
+    paddingInline: '0.375rem',
+    paddingBlock: '0.125rem',
+    fontSize: 12,
+    fontWeight: 500,
+    color: {
+      default: '#6940a5',
+      [stylex.when.ancestor('[class~="dark"]')]: '#9a6dd7',
+    },
+  },
+  stack: {
+    maxWidth: '36rem',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '0.5rem',
+  },
+  muted: {
+    color: colors.mutedForeground,
+  },
+})
 
 const meta = {
   title: 'Notion/Blocks',
@@ -39,11 +68,7 @@ export const PageTitleWithMeta: Story = {
   render: () => (
     <PageTitle
       icon={<ProjectIcon projectId="boom-scope" size="lg" />}
-      meta={
-        <span className="inline-flex rounded-[3px] bg-[rgba(105,64,165,0.16)] px-1.5 py-0.5 text-[12px] font-medium text-[#6940a5] dark:text-[#9a6dd7]">
-          SIDE PROJECT
-        </span>
-      }
+      meta={<span {...sx(styles.sideProject)}>SIDE PROJECT</span>}
     >
       Boom Scope
     </PageTitle>
@@ -84,7 +109,7 @@ export const Properties: Story = {
 
 export const CalloutAndLists: Story = {
   render: () => (
-    <div className="max-w-xl space-y-2">
+    <div {...sx(styles.stack)}>
       <BlockHeading>Solution</BlockHeading>
       <BlockText>
         Next.js dashboard with TipTap, Konva canvas, OpenAI generator, and Convex Auth.
@@ -98,7 +123,7 @@ export const CalloutAndLists: Story = {
         ]}
       />
       <BlockDivider />
-      <BlockText className="text-muted-foreground">End of section</BlockText>
+      <BlockText className={sx(styles.muted).className}>End of section</BlockText>
     </div>
   ),
 }

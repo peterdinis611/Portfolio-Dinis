@@ -1,3 +1,6 @@
+import * as stylex from '@stylexjs/stylex'
+import { colors } from '@/styles/tokens.stylex'
+
 export type NotionTagColor =
   | 'default'
   | 'gray'
@@ -79,18 +82,75 @@ const TAG_META: Array<{ match: string; color: NotionTagColor; icon?: string }> =
   { match: 'asp.net', color: 'purple', icon: 'dotnet' },
 ]
 
-export const notionTagClass: Record<NotionTagColor, string> = {
-  default: 'bg-[rgba(55,53,47,0.08)] text-foreground dark:bg-[rgba(255,255,255,0.08)]',
-  gray: 'bg-[rgba(155,154,151,0.25)] text-foreground',
-  brown: 'bg-[rgba(140,46,0,0.15)] text-[#64473a] dark:text-[#d3b8a7]',
-  orange: 'bg-[rgba(233,87,10,0.15)] text-[#d9730d] dark:text-[#ffa344]',
-  yellow: 'bg-[rgba(233,168,0,0.2)] text-[#cb912f] dark:text-[#ffdc49]',
-  green: 'bg-[rgba(15,123,108,0.15)] text-[#0f7b6c] dark:text-[#4dab9a]',
-  blue: 'bg-[rgba(35,131,226,0.15)] text-[#0b6e99] dark:text-[#6cb5f9]',
-  purple: 'bg-[rgba(105,64,165,0.15)] text-[#6940a5] dark:text-[#9a6dd7]',
-  pink: 'bg-[rgba(226,85,161,0.15)] text-[#ad1a72] dark:text-[#e255a1]',
-  red: 'bg-[rgba(224,62,62,0.15)] text-[#e03e3e] dark:text-[#ff7369]',
-}
+export const notionTagStyles = stylex.create({
+  default: {
+    backgroundColor: {
+      default: 'rgba(55,53,47,0.08)',
+      [stylex.when.ancestor('[class~="dark"]')]: 'rgba(255,255,255,0.08)',
+    },
+    color: colors.foreground,
+  },
+  gray: {
+    backgroundColor: 'rgba(155,154,151,0.25)',
+    color: colors.foreground,
+  },
+  brown: {
+    backgroundColor: 'rgba(140,46,0,0.15)',
+    color: {
+      default: '#64473a',
+      [stylex.when.ancestor('[class~="dark"]')]: '#d3b8a7',
+    },
+  },
+  orange: {
+    backgroundColor: 'rgba(233,87,10,0.15)',
+    color: {
+      default: '#d9730d',
+      [stylex.when.ancestor('[class~="dark"]')]: '#ffa344',
+    },
+  },
+  yellow: {
+    backgroundColor: 'rgba(233,168,0,0.2)',
+    color: {
+      default: '#cb912f',
+      [stylex.when.ancestor('[class~="dark"]')]: '#ffdc49',
+    },
+  },
+  green: {
+    backgroundColor: 'rgba(15,123,108,0.15)',
+    color: {
+      default: '#0f7b6c',
+      [stylex.when.ancestor('[class~="dark"]')]: '#4dab9a',
+    },
+  },
+  blue: {
+    backgroundColor: 'rgba(35,131,226,0.15)',
+    color: {
+      default: '#0b6e99',
+      [stylex.when.ancestor('[class~="dark"]')]: '#6cb5f9',
+    },
+  },
+  purple: {
+    backgroundColor: 'rgba(105,64,165,0.15)',
+    color: {
+      default: '#6940a5',
+      [stylex.when.ancestor('[class~="dark"]')]: '#9a6dd7',
+    },
+  },
+  pink: {
+    backgroundColor: 'rgba(226,85,161,0.15)',
+    color: {
+      default: '#ad1a72',
+      [stylex.when.ancestor('[class~="dark"]')]: '#e255a1',
+    },
+  },
+  red: {
+    backgroundColor: 'rgba(224,62,62,0.15)',
+    color: {
+      default: '#e03e3e',
+      [stylex.when.ancestor('[class~="dark"]')]: '#ff7369',
+    },
+  },
+})
 
 export function getNotionTagMeta(tag: string): NotionTagMeta {
   const key = tag.toLowerCase().replace(/\s+/g, ' ').trim()

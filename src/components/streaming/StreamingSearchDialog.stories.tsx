@@ -8,7 +8,17 @@ function SearchPlayground({ lang }: { lang: 'en' | 'sk' }) {
   const [open, setOpen] = useState(true)
 
   return (
-    <div className="streaming-app flex min-h-[320px] items-start justify-center bg-background p-8">
+    <div
+      className="streaming-app"
+      style={{
+        display: 'flex',
+        minHeight: 320,
+        alignItems: 'flex-start',
+        justifyContent: 'center',
+        background: 'var(--background)',
+        padding: '2rem',
+      }}
+    >
       <Button onClick={() => setOpen(true)}>{lang === 'sk' ? 'Hľadať' : 'Search'}</Button>
       <StreamingSearchDialog
         lang={lang}

@@ -1,5 +1,19 @@
+import * as stylex from '@stylexjs/stylex'
 import { highlightParts } from '@/lib/search-utils'
-import { cn } from '@/lib/utils'
+import { sx } from '@/lib/sx'
+
+const styles = stylex.create({
+  mark: {
+    borderRadius: 2,
+    backgroundColor: {
+      default: 'color-mix(in srgb, var(--primary) 28%, transparent)',
+      [stylex.when.ancestor('[class~="dark"]')]:
+        'color-mix(in srgb, var(--primary) 34%, transparent)',
+    },
+    paddingInline: '0.125rem',
+    color: 'inherit',
+  },
+})
 
 /** Render text with Fuse-friendly query highlights. */
 export function HighlightedText({
@@ -23,10 +37,7 @@ export function HighlightedText({
           <mark
             // biome-ignore lint/suspicious/noArrayIndexKey: highlight segments are positional
             key={index}
-            className={cn(
-              'rounded-[2px] bg-[color-mix(in_srgb,var(--primary)_28%,transparent)] px-0.5 text-inherit',
-              'dark:bg-[color-mix(in_srgb,var(--primary)_34%,transparent)]',
-            )}
+            {...sx(styles.mark)}
           >
             {part.text}
           </mark>

@@ -3,6 +3,8 @@
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight } from '@/components/icons/pulso'
 import { cn } from '@/lib/utils'
+import { sx } from '@/lib/sx'
+import { shared } from '@/styles/shared.stylex'
 
 type ContentRowProps = {
   id?: string
@@ -148,7 +150,7 @@ export function ContentRow({
               }}
               aria-label="Scroll left"
             >
-              <ChevronLeft className="h-5 w-5" aria-hidden />
+              <ChevronLeft {...sx(shared.iconMd)} aria-hidden />
             </button>
             <button
               type="button"
@@ -159,7 +161,7 @@ export function ContentRow({
               }}
               aria-label="Scroll right"
             >
-              <ChevronRight className="h-5 w-5" aria-hidden />
+              <ChevronRight {...sx(shared.iconMd)} aria-hidden />
             </button>
           </div>
         ) : null}

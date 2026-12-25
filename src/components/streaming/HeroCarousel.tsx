@@ -1,5 +1,6 @@
 'use client'
 
+import * as stylex from '@stylexjs/stylex'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, Info, Play } from '@/components/icons/pulso'
 import { NotionLink } from '@/components/notion/NotionLink'
@@ -7,8 +8,20 @@ import { ExternalLink } from '@/components/ui/ExternalLink'
 import type { PageCoverImage } from '@/data/page-covers'
 import { useSwipeCarousel } from '@/hooks/useSwipeCarousel'
 import { isHttpUrl } from '@/lib/links'
+import { sx } from '@/lib/sx'
 import { cn } from '@/lib/utils'
+import { shared } from '@/styles/shared.stylex'
 import { CoverImage, HERO_SIZES } from './CoverImage'
+
+const styles = stylex.create({
+  actions: {
+    marginTop: '1.25rem',
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: '0.75rem',
+  },
+})
 
 export type HeroSlide = {
   id: string
@@ -165,15 +178,15 @@ export function HeroCarousel({ slides, eyebrow }: HeroCarouselProps) {
           <h1 className="streaming-hero__title">{active.title}</h1>
           {active.meta ? <p className="streaming-hero__meta">{active.meta}</p> : null}
           <p className="streaming-hero__desc">{active.description}</p>
-          <div className="mt-5 flex flex-wrap items-center gap-3">
+          <div {...sx(styles.actions)}>
             {isHttpUrl(active.ctaHref) ? (
               <ExternalLink href={active.ctaHref} className="streaming-btn streaming-btn--play">
-                <Play className="h-4 w-4" solid aria-hidden />
+                <Play {...sx(shared.iconSm)} solid aria-hidden />
                 {active.ctaLabel}
               </ExternalLink>
             ) : (
               <NotionLink href={active.ctaHref} className="streaming-btn streaming-btn--play">
-                <Play className="h-4 w-4" solid aria-hidden />
+                <Play {...sx(shared.iconSm)} solid aria-hidden />
                 {active.ctaLabel}
               </NotionLink>
             )}
@@ -183,7 +196,7 @@ export function HeroCarousel({ slides, eyebrow }: HeroCarouselProps) {
                   href={active.moreInfoHref}
                   className="streaming-btn streaming-btn--ghost streaming-btn--more"
                 >
-                  <Info className="h-4 w-4" aria-hidden />
+                  <Info {...sx(shared.iconSm)} aria-hidden />
                   {active.moreInfoLabel ?? 'More Info'}
                 </ExternalLink>
               ) : (
@@ -191,7 +204,7 @@ export function HeroCarousel({ slides, eyebrow }: HeroCarouselProps) {
                   href={active.moreInfoHref}
                   className="streaming-btn streaming-btn--ghost streaming-btn--more"
                 >
-                  <Info className="h-4 w-4" aria-hidden />
+                  <Info {...sx(shared.iconSm)} aria-hidden />
                   {active.moreInfoLabel ?? 'More Info'}
                 </NotionLink>
               )
@@ -210,7 +223,7 @@ export function HeroCarousel({ slides, eyebrow }: HeroCarouselProps) {
               }}
               aria-label="Previous slide"
             >
-              <ChevronLeft className="h-5 w-5" strokeWidth={2} aria-hidden />
+              <ChevronLeft {...sx(shared.iconMd)} strokeWidth={2} aria-hidden />
             </button>
             <button
               type="button"
@@ -221,7 +234,7 @@ export function HeroCarousel({ slides, eyebrow }: HeroCarouselProps) {
               }}
               aria-label="Next slide"
             >
-              <ChevronRight className="h-5 w-5" strokeWidth={2} aria-hidden />
+              <ChevronRight {...sx(shared.iconMd)} strokeWidth={2} aria-hidden />
             </button>
             <fieldset className="streaming-hero__dots">
               <legend className="sr-only">Slides</legend>

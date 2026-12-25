@@ -1,10 +1,64 @@
 import * as SheetPrimitive from '@radix-ui/react-dialog'
+import * as stylex from '@stylexjs/stylex'
 import { X } from '@/components/icons/pulso'
-import { cn } from '@/lib/utils'
+import { sx } from '@/lib/sx'
+import { colors } from '@/styles/tokens.stylex'
+import { shared } from '@/styles/shared.stylex'
 
 export const Sheet = SheetPrimitive.Root
 export const SheetTrigger = SheetPrimitive.Trigger
 export const SheetClose = SheetPrimitive.Close
+
+const styles = stylex.create({
+  overlay: {
+    position: 'fixed',
+    inset: 0,
+    zIndex: 40,
+    backgroundColor: 'rgba(0,0,0,0.35)',
+  },
+  content: {
+    position: 'fixed',
+    zIndex: 50,
+    display: 'flex',
+    height: '100%',
+    width: 'min(var(--sidebar-width), 88vw)',
+    flexDirection: 'column',
+    backgroundColor: colors.sidebar,
+    color: colors.sidebarForeground,
+    boxShadow: 'none',
+  },
+  left: {
+    top: 0,
+    bottom: 0,
+    left: 0,
+    borderRightWidth: 1,
+    borderRightStyle: 'solid',
+    borderRightColor: colors.border,
+  },
+  right: {
+    top: 0,
+    bottom: 0,
+    right: 0,
+    borderLeftWidth: 1,
+    borderLeftStyle: 'solid',
+    borderLeftColor: colors.border,
+  },
+  close: {
+    position: 'absolute',
+    top: '0.625rem',
+    right: '0.625rem',
+    borderRadius: '0.25rem',
+    padding: '0.25rem',
+    color: {
+      default: colors.mutedForeground,
+      ':hover': colors.sidebarForeground,
+    },
+    backgroundColor: {
+      default: 'transparent',
+      ':hover': colors.sidebarAccent,
+    },
+  },
+})
 
 export function SheetContent({
   className,
@@ -16,20 +70,19 @@ export function SheetContent({
 }) {
   return (
     <SheetPrimitive.Portal>
-      <SheetPrimitive.Overlay className="fixed inset-0 z-40 bg-black/35 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:duration-200 data-[state=open]:duration-200" />
+      <SheetPrimitive.Overlay {...sx(styles.overlay, 'ui-overlay')} />
       <SheetPrimitive.Content
-        className={cn(
-          'fixed z-50 flex h-full w-[min(var(--sidebar-width),88vw)] flex-col border-border bg-sidebar text-sidebar-foreground shadow-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:duration-200 data-[state=open]:duration-250',
-          side === 'left'
-            ? 'inset-y-0 left-0 border-r data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left'
-            : 'inset-y-0 right-0 border-l data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right',
+        {...props}
+        {...sx(
+          styles.content,
+          side === 'left' ? styles.left : styles.right,
+          side === 'left' ? 'ui-sheet-left' : 'ui-sheet-right',
           className,
         )}
-        {...props}
       >
         {children}
-        <SheetPrimitive.Close className="absolute top-2.5 right-2.5 rounded-sm p-1 text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground">
-          <X className="h-4 w-4" />
+        <SheetPrimitive.Close {...sx(styles.close)}>
+          <X {...sx(shared.iconSm)} />
           <span className="sr-only">Close</span>
         </SheetPrimitive.Close>
       </SheetPrimitive.Content>

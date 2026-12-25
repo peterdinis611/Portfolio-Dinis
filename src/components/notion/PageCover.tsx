@@ -1,5 +1,6 @@
 'use client'
 
+import * as stylex from '@stylexjs/stylex'
 import { type CSSProperties, useEffect, useState } from 'react'
 import {
   getProjectCover,
@@ -7,12 +8,95 @@ import {
   type PageCoverVariant,
   pageCoverImages,
 } from '@/data/page-covers'
-import { cn } from '@/lib/utils'
+import { sx } from '@/lib/sx'
 
 export type { PageCoverVariant }
 
 /** Client-only: shine once per cover URL per session (never touch during SSR/hydrate). */
 const shoneCovers = new Set<string>()
+
+const styles = stylex.create({
+  picture: {
+    position: 'absolute',
+    inset: 0,
+    display: 'block',
+    height: '100%',
+    width: '100%',
+  },
+  coverLight: {
+    display: {
+      default: 'block',
+      [stylex.when.ancestor('[class~="dark"]')]: 'none',
+    },
+  },
+  coverDark: {
+    display: {
+      default: 'none',
+      [stylex.when.ancestor('[class~="dark"]')]: 'block',
+    },
+  },
+  img: {
+    position: 'absolute',
+    inset: 0,
+    height: '100%',
+    width: '100%',
+    objectFit: 'cover',
+  },
+  cover: {
+    pointerEvents: 'none',
+    position: 'relative',
+    height: {
+      default: '12rem',
+      '@media (min-width: 640px)': '15rem',
+      '@media (min-width: 768px)': '18rem',
+    },
+    width: '100%',
+    overflow: 'hidden',
+  },
+  media: {
+    position: 'absolute',
+    inset: 0,
+    zIndex: 0,
+  },
+  accent: {
+    position: 'absolute',
+    inset: 0,
+    zIndex: 1,
+    opacity: {
+      default: 0.35,
+      [stylex.when.ancestor('[class~="dark"]')]: 0.25,
+    },
+    mixBlendMode: {
+      default: 'multiply',
+      [stylex.when.ancestor('[class~="dark"]')]: 'soft-light',
+    },
+  },
+  veil: {
+    position: 'absolute',
+    inset: 0,
+    zIndex: 1,
+    backgroundColor: {
+      default: 'transparent',
+      [stylex.when.ancestor('[class~="dark"]')]: 'rgba(0,0,0,0.1)',
+    },
+  },
+  fade: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 2,
+    height: {
+      default: '2.5rem',
+      '@media (min-width: 640px)': '3rem',
+    },
+    backgroundImage:
+      'linear-gradient(to top, var(--background), color-mix(in srgb, var(--background) 35%, transparent), transparent)',
+  },
+  shine: {
+    zIndex: 3,
+  },
+})
 
 function CoverPicture({
   cover,
@@ -31,7 +115,7 @@ function CoverPicture({
     mode === 'dark' ? (cover.objectPositionDark ?? cover.objectPosition) : cover.objectPosition
 
   return (
-    <picture className={cn('absolute inset-0 block h-full w-full', className)}>
+    <picture {...sx(styles.picture, className)}>
       {webp ? (
         <source
           srcSet={webp}
@@ -42,7 +126,7 @@ function CoverPicture({
       <img
         src={jpg}
         alt=""
-        className="page-cover-img absolute inset-0 h-full w-full object-cover"
+        {...sx(styles.img, 'page-cover-img')}
         style={objectPosition ? { objectPosition } : undefined}
         loading={eager ? 'eager' : 'lazy'}
         fetchPriority={eager ? 'high' : 'auto'}
@@ -92,21 +176,23 @@ export function PageCover({
 
   return (
     <div
-      className={cn(
-        'page-cover pointer-events-none relative h-48 w-full overflow-hidden sm:h-60 md:h-72',
-        className,
-      )}
+      {...sx(styles.cover, 'page-cover', className)}
       style={accent ? ({ '--note-accent': accent } as CSSProperties) : undefined}
     >
-      <div className="absolute inset-0 z-0">
+      <div {...sx(styles.media)}>
         {hasDark ? (
           <>
-            <CoverPicture cover={resolved} mode="light" eager={eager} className="dark:hidden" />
+            <CoverPicture
+              cover={resolved}
+              mode="light"
+              eager={eager}
+              className={sx(styles.coverLight).className}
+            />
             <CoverPicture
               cover={resolved}
               mode="dark"
               eager={eager}
-              className="hidden dark:block"
+              className={sx(styles.coverDark).className}
             />
           </>
         ) : (
@@ -116,22 +202,21 @@ export function PageCover({
 
       {accent ? (
         <div
-          className="absolute inset-0 z-[1] opacity-35 mix-blend-multiply dark:opacity-25 dark:mix-blend-soft-light"
+          {...sx(styles.accent)}
           style={{
             background: `linear-gradient(135deg, ${accent} 0%, transparent 55%)`,
           }}
           aria-hidden
         />
       ) : (
-        <div className="absolute inset-0 z-[1] bg-transparent dark:bg-black/10" aria-hidden />
+        <div {...sx(styles.veil)} aria-hidden />
       )}
 
+      <div {...sx(styles.fade)} aria-hidden />
       <div
-        className="absolute inset-x-0 bottom-0 z-[2] h-10 bg-gradient-to-t from-background via-background/35 to-transparent sm:h-12"
-        aria-hidden
-      />
-      <div
-        className={cn('page-cover-shine z-[3]', !playShine && 'page-cover-shine--static')}
+        className={
+          sx(styles.shine, 'page-cover-shine', !playShine && 'page-cover-shine--static').className
+        }
         aria-hidden
       />
     </div>

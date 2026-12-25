@@ -56,7 +56,7 @@
   },
   "css": {
     "parser": {
-      "tailwindDirectives": true
+      "tailwindDirectives": false
     }
   },
   "overrides": [],

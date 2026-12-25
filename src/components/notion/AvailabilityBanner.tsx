@@ -1,54 +1,213 @@
 'use client'
 
+import * as stylex from '@stylexjs/stylex'
 import { availability, availabilityTone } from '@/data/availability'
 import type { Lang } from '@/i18n/translations'
 import { translations } from '@/i18n/translations'
 import { pageHref } from '@/lib/portfolio-route'
-import { cn } from '@/lib/utils'
+import { sx } from '@/lib/sx'
+import { colors } from '@/styles/tokens.stylex'
 import { NotionLink } from './NotionLink'
+
+const styles = stylex.create({
+  banner: {
+    marginBlock: '1rem',
+    display: 'flex',
+    flexDirection: {
+      default: 'column',
+      '@media (min-width: 640px)': 'row',
+    },
+    gap: '0.75rem',
+    borderRadius: 10,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: {
+      default: 'rgba(55,53,47,0.09)',
+      [stylex.when.ancestor('[class~="dark"]')]: 'rgba(255,255,255,0.1)',
+    },
+    backgroundColor: 'color-mix(in srgb, var(--editor-surface) 92%, var(--primary))',
+    paddingInline: '1rem',
+    paddingBlock: '0.875rem',
+    alignItems: {
+      default: null,
+      '@media (min-width: 640px)': 'center',
+    },
+    justifyContent: {
+      default: null,
+      '@media (min-width: 640px)': 'space-between',
+    },
+  },
+  copy: {
+    minWidth: 0,
+  },
+  meta: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: '0.5rem',
+  },
+  eyebrow: {
+    fontSize: 11,
+    fontWeight: 500,
+    letterSpacing: '0.06em',
+    color: colors.mutedForeground,
+    textTransform: 'uppercase',
+  },
+  badge: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '0.375rem',
+    borderRadius: 4,
+    paddingInline: '0.375rem',
+    paddingBlock: '0.125rem',
+    fontSize: 12,
+    fontWeight: 500,
+  },
+  badgeOpen: {
+    backgroundColor: {
+      default: 'rgba(15,123,108,0.12)',
+      [stylex.when.ancestor('[class~="dark"]')]: 'rgba(15,123,108,0.2)',
+    },
+    color: {
+      default: '#0f7b6c',
+      [stylex.when.ancestor('[class~="dark"]')]: '#4dab9a',
+    },
+  },
+  badgeSelective: {
+    backgroundColor: {
+      default: 'rgba(233,168,0,0.14)',
+      [stylex.when.ancestor('[class~="dark"]')]: 'rgba(233,168,0,0.2)',
+    },
+    color: {
+      default: '#9a6700',
+      [stylex.when.ancestor('[class~="dark"]')]: '#ffdc49',
+    },
+  },
+  badgeBusy: {
+    backgroundColor: {
+      default: 'rgba(224,62,62,0.12)',
+      [stylex.when.ancestor('[class~="dark"]')]: 'rgba(224,62,62,0.2)',
+    },
+    color: {
+      default: '#e03e3e',
+      [stylex.when.ancestor('[class~="dark"]')]: '#ff7369',
+    },
+  },
+  dot: {
+    height: '0.375rem',
+    width: '0.375rem',
+    borderRadius: 9999,
+  },
+  dotOpen: { backgroundColor: '#0f7b6c' },
+  dotSelective: { backgroundColor: '#9a6700' },
+  dotBusy: { backgroundColor: '#e03e3e' },
+  headline: {
+    marginTop: '0.375rem',
+    fontSize: 15,
+    fontWeight: 600,
+    letterSpacing: '-0.01em',
+    color: colors.foreground,
+  },
+  workMode: {
+    marginTop: '0.125rem',
+    fontSize: 13,
+    color: colors.mutedForeground,
+  },
+  detail: {
+    marginTop: '0.5rem',
+    maxWidth: '36rem',
+    fontSize: 13,
+    lineHeight: 1.625,
+    color: colors.mutedForeground,
+  },
+  actions: {
+    display: 'flex',
+    flexShrink: 0,
+    flexDirection: 'column',
+    gap: '0.5rem',
+    alignItems: {
+      default: null,
+      '@media (min-width: 640px)': 'flex-end',
+    },
+  },
+  primary: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 6,
+    backgroundColor: colors.primary,
+    paddingInline: '0.875rem',
+    paddingBlock: '0.5rem',
+    fontSize: 13,
+    fontWeight: 500,
+    color: colors.primaryForeground,
+    opacity: {
+      default: 1,
+      ':hover': 0.9,
+    },
+    transitionProperty: 'opacity',
+    transitionDuration: '150ms',
+  },
+  secondary: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingInline: '0.25rem',
+    fontSize: 12,
+    fontWeight: 500,
+    color: {
+      default: colors.mutedForeground,
+      ':hover': colors.foreground,
+    },
+    transitionProperty: 'color, background-color, border-color',
+    transitionDuration: '150ms',
+  },
+})
+
+const badgeByStatus = {
+  open: styles.badgeOpen,
+  selective: styles.badgeSelective,
+  busy: styles.badgeBusy,
+} as const
+
+const dotByStatus = {
+  open: styles.dotOpen,
+  selective: styles.dotSelective,
+  busy: styles.dotBusy,
+} as const
 
 export function AvailabilityBanner({ lang }: { lang: Lang }) {
   const ui = translations[lang].ui
   const tone = availabilityTone[availability.status]
+  const primary = sx(styles.primary)
+  const secondary = sx(styles.secondary)
 
   return (
-    <aside
-      className="my-4 flex flex-col gap-3 rounded-[10px] border border-[rgba(55,53,47,0.09)] bg-[color-mix(in_srgb,var(--editor-surface)_92%,var(--primary))] px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between dark:border-[rgba(255,255,255,0.1)]"
-      aria-label={ui.availabilityNow}
-    >
-      <div className="min-w-0">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[11px] font-medium tracking-[0.06em] text-muted-foreground uppercase">
-            {ui.availabilityNow}
-          </span>
-          <span
-            className={cn(
-              'inline-flex items-center gap-1.5 rounded-[4px] px-1.5 py-0.5 text-[12px] font-medium',
-              tone.badge,
-            )}
-          >
-            <span className={cn('h-1.5 w-1.5 rounded-full', tone.dot)} aria-hidden />
+    <aside {...sx(styles.banner)} aria-label={ui.availabilityNow}>
+      <div {...sx(styles.copy)}>
+        <div {...sx(styles.meta)}>
+          <span {...sx(styles.eyebrow)}>{ui.availabilityNow}</span>
+          <span {...sx(styles.badge, badgeByStatus[availability.status])}>
+            <span {...sx(styles.dot, dotByStatus[availability.status])} aria-hidden />
             {tone.label[lang]}
           </span>
         </div>
-        <p className="mt-1.5 text-[15px] font-semibold tracking-[-0.01em] text-foreground">
-          {availability.headline[lang]}
-        </p>
-        <p className="mt-0.5 text-[13px] text-muted-foreground">{availability.workMode[lang]}</p>
-        <p className="mt-2 max-w-xl text-[13px] leading-relaxed text-muted-foreground">
-          {availability.detail[lang]}
-        </p>
+        <p {...sx(styles.headline)}>{availability.headline[lang]}</p>
+        <p {...sx(styles.workMode)}>{availability.workMode[lang]}</p>
+        <p {...sx(styles.detail)}>{availability.detail[lang]}</p>
       </div>
-      <div className="flex shrink-0 flex-col gap-2 sm:items-end">
+      <div {...sx(styles.actions)}>
         <NotionLink
           href={pageHref(lang, 'contact')}
-          className="inline-flex items-center justify-center rounded-[6px] bg-primary px-3.5 py-2 text-[13px] font-medium text-primary-foreground transition-opacity hover:opacity-90"
+          className={primary.className}
+          style={primary.style}
         >
           {ui.getInTouch}
         </NotionLink>
         <NotionLink
           href={pageHref(lang, 'now')}
-          className="inline-flex items-center justify-center px-1 text-[12px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+          className={secondary.className}
+          style={secondary.style}
         >
           {ui.nowReadMore} →
         </NotionLink>

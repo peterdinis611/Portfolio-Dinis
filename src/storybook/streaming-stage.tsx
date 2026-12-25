@@ -1,5 +1,16 @@
+import * as stylex from '@stylexjs/stylex'
 import type { ReactNode } from 'react'
-import { cn } from '@/lib/utils'
+import { sx } from '@/lib/sx'
+
+const styles = stylex.create({
+  stage: {
+    position: 'relative',
+    minHeight: '100dvh',
+    overflowY: 'auto',
+    backgroundColor: 'var(--background)',
+    color: 'var(--foreground)',
+  },
+})
 
 type StreamingStageProps = {
   children: ReactNode
@@ -11,10 +22,7 @@ export function StreamingStage({ children, className }: StreamingStageProps) {
   return (
     <div
       id="main-content"
-      className={cn(
-        'streaming-app streaming-stage relative min-h-[100dvh] overflow-y-auto bg-background text-foreground',
-        className,
-      )}
+      {...sx(styles.stage, 'streaming-app streaming-stage', className)}
     >
       {children}
     </div>

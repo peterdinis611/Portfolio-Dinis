@@ -1,16 +1,135 @@
 'use client'
 
+import * as stylex from '@stylexjs/stylex'
 import { ArrowUpRight } from '@/components/icons/pulso'
 import { ExternalLink } from '@/components/ui/ExternalLink'
 import { ossCommunity, ossRepos, ossTalks } from '@/data/oss'
 import { type Lang, translations } from '@/i18n/translations'
 import { pageHref } from '@/lib/portfolio-route'
+import { sx } from '@/lib/sx'
+import { shared } from '@/styles/shared.stylex'
+import { colors } from '@/styles/tokens.stylex'
 import { BlockHeading, BlockText, PageShell, PageTitle } from '../blocks'
 import { MotionSection } from '../motion'
 import { NotionLink } from '../NotionLink'
 import { BlockCalloutRich } from '../notion-blocks'
 import { PageCover } from '../PageCover'
 import { PageCtaPanel } from '../PageCtaPanel'
+
+const styles = stylex.create({
+  community: {
+    marginTop: '1.5rem',
+  },
+  communityList: {
+    marginTop: '0.25rem',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '0.375rem',
+  },
+  communityItem: {
+    fontSize: 14,
+    lineHeight: 1.625,
+    color: 'color-mix(in srgb, var(--foreground) 90%, transparent)',
+  },
+  repos: {
+    marginTop: '2.5rem',
+  },
+  repoList: {
+    marginTop: '1rem',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '0.5rem',
+  },
+  repoLink: {
+    display: 'flex',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: '0.75rem',
+    borderRadius: 6,
+    paddingInline: '0.5rem',
+    paddingBlock: '0.625rem',
+    backgroundColor: {
+      default: 'transparent',
+      ':hover': {
+        default: 'rgba(55,53,47,0.06)',
+        [stylex.when.ancestor('[class~="dark"]')]: 'rgba(255,255,255,0.06)',
+      },
+    },
+    transitionProperty: 'background-color',
+    transitionDuration: '150ms',
+  },
+  repoCopy: {
+    minWidth: 0,
+  },
+  repoTitle: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '0.375rem',
+    fontSize: 15,
+    fontWeight: 500,
+    color: colors.foreground,
+  },
+  repoIcon: {
+    color: colors.mutedForeground,
+    opacity: {
+      default: 0,
+      [stylex.when.ancestor(':hover')]: 1,
+    },
+    transitionProperty: 'opacity',
+    transitionDuration: '150ms',
+  },
+  repoBlurb: {
+    marginTop: '0.125rem',
+    display: 'block',
+    fontSize: 13,
+    color: colors.mutedForeground,
+  },
+  talks: {
+    marginTop: '2.5rem',
+  },
+  talkList: {
+    marginTop: '0.75rem',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '0.75rem',
+  },
+  talk: {
+    borderRadius: 6,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: {
+      default: 'rgba(55,53,47,0.09)',
+      [stylex.when.ancestor('[class~="dark"]')]: 'rgba(255,255,255,0.1)',
+    },
+    paddingInline: '0.875rem',
+    paddingBlock: '0.75rem',
+  },
+  talkTitle: {
+    fontSize: 15,
+    fontWeight: 500,
+    color: colors.foreground,
+  },
+  talkBlurb: {
+    marginTop: '0.25rem',
+    fontSize: 14,
+    lineHeight: 1.625,
+    color: colors.mutedForeground,
+  },
+  talkLink: {
+    marginTop: '0.5rem',
+    display: 'inline-flex',
+    fontSize: 13,
+    fontWeight: 500,
+    color: colors.primary,
+    textDecorationLine: {
+      default: 'none',
+      ':hover': 'underline',
+    },
+  },
+  cta: {
+    marginTop: '3rem',
+  },
+})
 
 export function OssPage({ lang }: { lang: Lang }) {
   const ui = translations[lang].ui
@@ -23,11 +142,11 @@ export function OssPage({ lang }: { lang: Lang }) {
         </PageTitle>
       </MotionSection>
 
-      <MotionSection delay={0.06} className="mt-6">
+      <MotionSection delay={0.06} className={sx(styles.community).className}>
         <BlockCalloutRich variant="idea" title={ui.ossCommunity}>
-          <ul className="mt-1 space-y-1.5">
+          <ul {...sx(styles.communityList)}>
             {ossCommunity.map((item) => (
-              <li key={item.sk} className="text-[14px] leading-relaxed text-foreground/90">
+              <li key={item.sk} {...sx(styles.communityItem)}>
                 {item[lang]}
               </li>
             ))}
@@ -35,27 +154,19 @@ export function OssPage({ lang }: { lang: Lang }) {
         </BlockCalloutRich>
       </MotionSection>
 
-      <MotionSection delay={0.1} className="mt-10">
+      <MotionSection delay={0.1} className={sx(styles.repos).className}>
         <BlockHeading>{ui.ossRepos}</BlockHeading>
         <BlockText>{ui.ossReposLead}</BlockText>
-        <ul className="mt-4 space-y-2">
+        <ul {...sx(styles.repoList)}>
           {ossRepos.map((repo) => (
             <li key={repo.id}>
-              <ExternalLink
-                href={repo.href}
-                className="group flex items-start justify-between gap-3 rounded-[6px] px-2 py-2.5 transition-colors hover:bg-[rgba(55,53,47,0.06)] dark:hover:bg-[rgba(255,255,255,0.06)]"
-              >
-                <span className="min-w-0">
-                  <span className="flex items-center gap-1.5 text-[15px] font-medium text-foreground">
+              <ExternalLink href={repo.href} {...sx(styles.repoLink, stylex.defaultMarker())}>
+                <span {...sx(styles.repoCopy)}>
+                  <span {...sx(styles.repoTitle)}>
                     {repo.title}
-                    <ArrowUpRight
-                      className="h-3.5 w-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100"
-                      aria-hidden
-                    />
+                    <ArrowUpRight {...sx(shared.iconXs, styles.repoIcon)} aria-hidden />
                   </span>
-                  <span className="mt-0.5 block text-[13px] text-muted-foreground">
-                    {repo.blurb[lang]}
-                  </span>
+                  <span {...sx(styles.repoBlurb)}>{repo.blurb[lang]}</span>
                 </span>
               </ExternalLink>
             </li>
@@ -63,30 +174,19 @@ export function OssPage({ lang }: { lang: Lang }) {
         </ul>
       </MotionSection>
 
-      <MotionSection delay={0.14} className="mt-10">
+      <MotionSection delay={0.14} className={sx(styles.talks).className}>
         <BlockHeading>{ui.ossTalks}</BlockHeading>
-        <ul className="mt-3 space-y-3">
+        <ul {...sx(styles.talkList)}>
           {ossTalks.map((talk) => (
-            <li
-              key={talk.id}
-              className="rounded-[6px] border border-[rgba(55,53,47,0.09)] px-3.5 py-3 dark:border-[rgba(255,255,255,0.1)]"
-            >
-              <p className="text-[15px] font-medium text-foreground">{talk.title}</p>
-              <p className="mt-1 text-[14px] leading-relaxed text-muted-foreground">
-                {talk.blurb[lang]}
-              </p>
+            <li key={talk.id} {...sx(styles.talk)}>
+              <p {...sx(styles.talkTitle)}>{talk.title}</p>
+              <p {...sx(styles.talkBlurb)}>{talk.blurb[lang]}</p>
               {talk.toContact ? (
-                <NotionLink
-                  href={pageHref(lang, 'contact')}
-                  className="mt-2 inline-flex text-[13px] font-medium text-primary hover:underline"
-                >
+                <NotionLink href={pageHref(lang, 'contact')} {...sx(styles.talkLink)}>
                   {ui.getInTouch}
                 </NotionLink>
               ) : talk.href ? (
-                <ExternalLink
-                  href={talk.href}
-                  className="mt-2 inline-flex text-[13px] font-medium text-primary hover:underline"
-                >
+                <ExternalLink href={talk.href} {...sx(styles.talkLink)}>
                   {talk.title}
                 </ExternalLink>
               ) : null}
@@ -95,7 +195,7 @@ export function OssPage({ lang }: { lang: Lang }) {
         </ul>
       </MotionSection>
 
-      <MotionSection delay={0.2} className="mt-12">
+      <MotionSection delay={0.2} className={sx(styles.cta).className}>
         <PageCtaPanel lang={lang} />
       </MotionSection>
     </PageShell>

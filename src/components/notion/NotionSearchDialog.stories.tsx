@@ -1,8 +1,20 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import * as stylex from '@stylexjs/stylex'
 import { useState } from 'react'
 import { fn } from 'storybook/test'
 import { Button } from '@/components/ui/button'
+import { sx } from '@/lib/sx'
 import { NotionSearchDialog } from './NotionSearchDialog'
+
+const styles = stylex.create({
+  stage: {
+    display: 'flex',
+    minHeight: 240,
+    alignItems: 'flex-start',
+    justifyContent: 'center',
+    padding: '2rem',
+  },
+})
 
 function SearchPlayground({
   lang,
@@ -14,7 +26,7 @@ function SearchPlayground({
   const [open, setOpen] = useState(initialOpen)
 
   return (
-    <div className="flex min-h-[240px] items-start justify-center p-8">
+    <div {...sx(styles.stage)}>
       <Button onClick={() => setOpen(true)}>Open search</Button>
       <NotionSearchDialog
         lang={lang}

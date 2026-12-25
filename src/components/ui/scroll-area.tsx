@@ -1,5 +1,48 @@
 import * as ScrollAreaPrimitive from '@radix-ui/react-scroll-area'
-import { cn } from '@/lib/utils'
+import * as stylex from '@stylexjs/stylex'
+import { sx } from '@/lib/sx'
+import { colors } from '@/styles/tokens.stylex'
+
+const styles = stylex.create({
+  root: {
+    position: 'relative',
+    overflow: 'hidden',
+  },
+  viewport: {
+    height: '100%',
+    width: '100%',
+    borderRadius: 'inherit',
+  },
+  bar: {
+    display: 'flex',
+    touchAction: 'none',
+    userSelect: 'none',
+    transitionProperty: 'color, background-color',
+    transitionDuration: '150ms',
+  },
+  vertical: {
+    height: '100%',
+    width: '0.625rem',
+    borderLeftWidth: 1,
+    borderLeftStyle: 'solid',
+    borderLeftColor: 'transparent',
+    padding: 1,
+  },
+  horizontal: {
+    height: '0.625rem',
+    flexDirection: 'column',
+    borderTopWidth: 1,
+    borderTopStyle: 'solid',
+    borderTopColor: 'transparent',
+    padding: 1,
+  },
+  thumb: {
+    position: 'relative',
+    flex: 1,
+    borderRadius: 999,
+    backgroundColor: colors.border,
+  },
+})
 
 export function ScrollArea({
   className,
@@ -7,10 +50,8 @@ export function ScrollArea({
   ...props
 }: React.ComponentProps<typeof ScrollAreaPrimitive.Root>) {
   return (
-    <ScrollAreaPrimitive.Root className={cn('relative overflow-hidden', className)} {...props}>
-      <ScrollAreaPrimitive.Viewport className="h-full w-full rounded-[inherit]">
-        {children}
-      </ScrollAreaPrimitive.Viewport>
+    <ScrollAreaPrimitive.Root {...sx(styles.root, className)} {...props}>
+      <ScrollAreaPrimitive.Viewport {...sx(styles.viewport)}>{children}</ScrollAreaPrimitive.Viewport>
       <ScrollBar />
       <ScrollAreaPrimitive.Corner />
     </ScrollAreaPrimitive.Root>
@@ -24,16 +65,11 @@ function ScrollBar({
 }: React.ComponentProps<typeof ScrollAreaPrimitive.ScrollAreaScrollbar>) {
   return (
     <ScrollAreaPrimitive.ScrollAreaScrollbar
-      className={cn(
-        'flex touch-none select-none transition-colors',
-        orientation === 'vertical' && 'h-full w-2.5 border-l border-l-transparent p-px',
-        orientation === 'horizontal' && 'h-2.5 flex-col border-t border-t-transparent p-px',
-        className,
-      )}
+      {...sx(styles.bar, orientation === 'vertical' ? styles.vertical : styles.horizontal, className)}
       orientation={orientation}
       {...props}
     >
-      <ScrollAreaPrimitive.ScrollAreaThumb className="relative flex-1 rounded-full bg-border" />
+      <ScrollAreaPrimitive.ScrollAreaThumb {...sx(styles.thumb)} />
     </ScrollAreaPrimitive.ScrollAreaScrollbar>
   )
 }

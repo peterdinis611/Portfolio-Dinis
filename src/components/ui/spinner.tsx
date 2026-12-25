@@ -1,36 +1,24 @@
-import { cva, type VariantProps } from 'class-variance-authority'
 import type { ComponentProps } from 'react'
 import { cn } from '@/lib/utils'
 
-/**
- * shadcn Spinner — Notion-styled bouncing dots (instead of Loader2 spin).
- * Drop-in API: `<Spinner />` / size `sm` | `default` | `lg`.
- */
-const spinnerVariants = cva('notion-spinner', {
-  variants: {
-    size: {
-      sm: 'notion-spinner--sm',
-      default: 'notion-spinner--md',
-      lg: 'notion-spinner--lg',
-    },
-  },
-  defaultVariants: {
-    size: 'default',
-  },
-})
+type SpinnerSize = 'sm' | 'default' | 'lg'
 
-type SpinnerProps = ComponentProps<'div'> &
-  VariantProps<typeof spinnerVariants> & {
-    /** Accessible label; defaults to “Loading”. */
-    label?: string
-  }
+type SpinnerProps = ComponentProps<'div'> & {
+  size?: SpinnerSize
+  /** Accessible label; defaults to “Loading”. */
+  label?: string
+}
 
-function Spinner({ className, size, label = 'Loading', ...props }: SpinnerProps) {
+function Spinner({ className, size = 'default', label = 'Loading', ...props }: SpinnerProps) {
   return (
     <div
       role="status"
       aria-label={label}
-      className={cn(spinnerVariants({ size }), className)}
+      className={cn(
+        'notion-spinner',
+        size === 'sm' ? 'notion-spinner--sm' : size === 'lg' ? 'notion-spinner--lg' : 'notion-spinner--md',
+        className,
+      )}
       {...props}
     >
       <span className="notion-spinner__dot" aria-hidden />
@@ -41,4 +29,4 @@ function Spinner({ className, size, label = 'Loading', ...props }: SpinnerProps)
   )
 }
 
-export { Spinner, spinnerVariants }
+export { Spinner }

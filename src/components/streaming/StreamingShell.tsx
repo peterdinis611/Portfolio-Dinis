@@ -15,7 +15,26 @@ import { consumeContinueRestore, paneProgress, snapshotContinue } from '@/lib/co
 import type { Locale } from '@/lib/locale'
 import { swapLocalePath } from '@/lib/locale'
 import { type PortfolioRoute, parsePortfolioRoute, routeToPath } from '@/lib/portfolio-route'
-import { cn } from '@/lib/utils'
+import * as stylex from '@stylexjs/stylex'
+import { sx } from '@/lib/sx'
+
+const styles = stylex.create({
+  app: {
+    position: 'relative',
+    display: 'flex',
+    height: '100dvh',
+    overflow: 'hidden',
+    backgroundColor: 'var(--background)',
+  },
+  stage: {
+    position: 'relative',
+    flex: 1,
+    overflowY: 'auto',
+  },
+  smooth: {
+    scrollBehavior: 'smooth',
+  },
+})
 import { ContinueBar } from './ContinueBar'
 import { StreamingRoutePending } from './StreamingRoutePending'
 import { StreamingSidebar } from './StreamingSidebar'
@@ -181,7 +200,7 @@ function StreamingShellInner({ locale, children }: StreamingShellProps) {
   )
 
   return (
-    <div className="streaming-app relative flex h-dvh overflow-hidden bg-background">
+    <div {...sx(styles.app, 'streaming-app')}>
       <a href="#main-content" className="skip-link">
         {ui.skipToContent}
       </a>
@@ -207,10 +226,7 @@ function StreamingShellInner({ locale, children }: StreamingShellProps) {
       ) : null}
 
       <main
-        className={cn(
-          'streaming-stage relative flex-1 overflow-y-auto',
-          animations === 'on' && 'scroll-smooth',
-        )}
+        {...sx(styles.stage, animations === 'on' && styles.smooth, 'streaming-stage')}
         id="main-content"
         tabIndex={-1}
         aria-label={ui.notionMain}
@@ -219,7 +235,7 @@ function StreamingShellInner({ locale, children }: StreamingShellProps) {
         {parsePortfolioRoute(pathname).page === 'about' ? <ContinueBar lang={locale} /> : null}
         {mainContent}
         <StreamingRoutePending lang={locale} active={showSpinner} />
-        <ScrollToTop lang={locale} className="left-4 z-20 sm:left-6" />
+        <ScrollToTop lang={locale} side="left" />
       </main>
     </div>
   )
