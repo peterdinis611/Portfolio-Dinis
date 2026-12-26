@@ -16,12 +16,12 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   compress: true,
-
   compiler: {
     removeConsole: isProd ? { exclude: ['error', 'warn'] } : false,
   },
 
   experimental: {
+    cssChunking: true,
     optimizePackageImports: ['motion', 'pulsoicon-react'],
   },
 
