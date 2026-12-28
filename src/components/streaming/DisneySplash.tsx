@@ -1,5 +1,6 @@
 'use client'
 
+import { useId } from 'react'
 import { ProfilePhoto } from '@/components/ui/ProfilePhoto'
 import { type Lang, translations } from '@/i18n/translations'
 import { cn } from '@/lib/utils'
@@ -8,59 +9,80 @@ type DisneySplashProps = {
   lang?: Lang
   /** fullscreen intro vs compact Suspense/route fallback */
   variant?: 'fullscreen' | 'inline'
-  /** Show festive Christmas atmosphere (Dec window / forced). */
-  festive?: boolean
+  /** New Year midnight atmosphere. */
+  newYear?: boolean
   className?: string
   exiting?: boolean
   label?: string
 }
 
-const SNOW_FLAKES = [
-  { id: 'a1', left: 4, delay: 0, dur: 7.2, opacity: 0.35, size: 2 },
-  { id: 'a2', left: 11, delay: 0.4, dur: 8.6, opacity: 0.55, size: 3 },
-  { id: 'a3', left: 18, delay: 1.1, dur: 9.4, opacity: 0.3, size: 2 },
-  { id: 'a4', left: 26, delay: 0.2, dur: 7.8, opacity: 0.65, size: 4 },
-  { id: 'a5', left: 33, delay: 1.6, dur: 10.2, opacity: 0.4, size: 2 },
-  { id: 'a6', left: 41, delay: 0.7, dur: 8.1, opacity: 0.5, size: 3 },
-  { id: 'a7', left: 48, delay: 2.1, dur: 9.0, opacity: 0.28, size: 2 },
-  { id: 'a8', left: 55, delay: 0.9, dur: 11.0, opacity: 0.6, size: 3 },
-  { id: 'a9', left: 62, delay: 1.4, dur: 7.5, opacity: 0.45, size: 2 },
-  { id: 'b1', left: 69, delay: 0.3, dur: 8.8, opacity: 0.52, size: 4 },
-  { id: 'b2', left: 76, delay: 1.8, dur: 9.6, opacity: 0.33, size: 2 },
-  { id: 'b3', left: 83, delay: 0.55, dur: 10.4, opacity: 0.58, size: 3 },
-  { id: 'b4', left: 90, delay: 2.4, dur: 8.3, opacity: 0.38, size: 2 },
-  { id: 'b5', left: 96, delay: 1.0, dur: 9.2, opacity: 0.48, size: 3 },
-  { id: 'c1', left: 8, delay: 2.8, dur: 11.5, opacity: 0.32, size: 2 },
-  { id: 'c2', left: 22, delay: 3.2, dur: 8.0, opacity: 0.5, size: 3 },
-  { id: 'c3', left: 37, delay: 2.6, dur: 9.8, opacity: 0.42, size: 2 },
-  { id: 'c4', left: 51, delay: 3.5, dur: 10.8, opacity: 0.56, size: 4 },
-  { id: 'c5', left: 66, delay: 2.9, dur: 7.6, opacity: 0.36, size: 2 },
-  { id: 'c6', left: 79, delay: 3.8, dur: 9.1, opacity: 0.47, size: 3 },
-  { id: 'c7', left: 14, delay: 4.1, dur: 10.0, opacity: 0.3, size: 2 },
-  { id: 'c8', left: 44, delay: 4.4, dur: 8.5, opacity: 0.54, size: 3 },
-  { id: 'c9', left: 58, delay: 3.1, dur: 11.2, opacity: 0.4, size: 2 },
-  { id: 'd1', left: 72, delay: 4.7, dur: 7.9, opacity: 0.49, size: 4 },
-  { id: 'd2', left: 86, delay: 3.6, dur: 9.5, opacity: 0.34, size: 2 },
-  { id: 'd3', left: 29, delay: 4.9, dur: 10.6, opacity: 0.57, size: 3 },
-  { id: 'd4', left: 93, delay: 2.2, dur: 8.7, opacity: 0.41, size: 2 },
-  { id: 'd5', left: 2, delay: 5.1, dur: 9.3, opacity: 0.46, size: 3 },
+const FIREWORKS = [
+  { id: 'fw1', x: 16, y: 20, delay: 0.22, scale: 1, tone: 'gold' },
+  { id: 'fw2', x: 82, y: 16, delay: 0.48, scale: 0.86, tone: 'ice' },
+  { id: 'fw3', x: 10, y: 64, delay: 0.78, scale: 0.72, tone: 'champagne' },
+  { id: 'fw4', x: 88, y: 58, delay: 1.04, scale: 1.05, tone: 'gold' },
+  { id: 'fw5', x: 48, y: 10, delay: 1.28, scale: 0.68, tone: 'silver' },
+  { id: 'fw6', x: 28, y: 38, delay: 1.52, scale: 0.58, tone: 'ice' },
 ] as const
 
-/** Soft snowflakes — CSS-only, no emoji. */
-function SnowField({ count = 28 }: { count?: number }) {
-  const flakes = SNOW_FLAKES.slice(0, count)
+const MOTES = [
+  { id: 'm1', left: 6, delay: 0, dur: 7.4, size: 2, opacity: 0.45 },
+  { id: 'm2', left: 14, delay: 0.6, dur: 8.8, size: 3, opacity: 0.6 },
+  { id: 'm3', left: 23, delay: 1.2, dur: 9.2, size: 2, opacity: 0.35 },
+  { id: 'm4', left: 31, delay: 0.3, dur: 7.8, size: 3, opacity: 0.55 },
+  { id: 'm5', left: 42, delay: 1.7, dur: 10.1, size: 2, opacity: 0.4 },
+  { id: 'm6', left: 51, delay: 0.9, dur: 8.4, size: 4, opacity: 0.5 },
+  { id: 'm7', left: 60, delay: 2.1, dur: 9.6, size: 2, opacity: 0.32 },
+  { id: 'm8', left: 69, delay: 0.4, dur: 8.1, size: 3, opacity: 0.58 },
+  { id: 'm9', left: 77, delay: 1.5, dur: 10.4, size: 2, opacity: 0.38 },
+  { id: 'm10', left: 86, delay: 0.8, dur: 7.6, size: 3, opacity: 0.52 },
+  { id: 'm11', left: 93, delay: 2.4, dur: 9.0, size: 2, opacity: 0.42 },
+  { id: 'm12', left: 19, delay: 2.8, dur: 8.6, size: 3, opacity: 0.48 },
+  { id: 'm13', left: 37, delay: 3.1, dur: 9.8, size: 2, opacity: 0.34 },
+  { id: 'm14', left: 55, delay: 3.4, dur: 7.9, size: 3, opacity: 0.56 },
+  { id: 'm15', left: 73, delay: 2.6, dur: 10.2, size: 2, opacity: 0.4 },
+  { id: 'm16', left: 91, delay: 3.7, dur: 8.3, size: 3, opacity: 0.5 },
+] as const
+
+function celebrationYear(now = new Date()) {
+  return now.getMonth() === 11 ? now.getFullYear() + 1 : now.getFullYear()
+}
+
+function FireworkSky({ count }: { count: number }) {
   return (
-    <div className="disney-snow" aria-hidden>
-      {flakes.map((flake) => (
+    <div className="nye-fireworks" aria-hidden>
+      {FIREWORKS.slice(0, count).map((burst) => (
         <span
-          key={flake.id}
-          className="disney-snow__flake"
+          key={burst.id}
+          className={`nye-fw nye-fw--${burst.tone}`}
           style={{
-            left: `${flake.left}%`,
-            animationDelay: `${flake.delay}s`,
-            animationDuration: `${flake.dur}s`,
-            opacity: flake.opacity,
-            ['--flake-size' as string]: `${flake.size}px`,
+            left: `${burst.x}%`,
+            top: `${burst.y}%`,
+            ['--fw-delay' as string]: `${burst.delay}s`,
+            ['--fw-scale' as string]: String(burst.scale),
+          }}
+        >
+          <span className="nye-fw__trail" />
+          <span className="nye-fw__burst" />
+        </span>
+      ))}
+    </div>
+  )
+}
+
+function GoldMotes({ count }: { count: number }) {
+  return (
+    <div className="nye-motes" aria-hidden>
+      {MOTES.slice(0, count).map((mote) => (
+        <span
+          key={mote.id}
+          className="nye-motes__dot"
+          style={{
+            left: `${mote.left}%`,
+            animationDelay: `${mote.delay}s`,
+            animationDuration: `${mote.dur}s`,
+            opacity: mote.opacity,
+            ['--mote-size' as string]: `${mote.size}px`,
           }}
         />
       ))}
@@ -71,21 +93,24 @@ function SnowField({ count = 28 }: { count?: number }) {
 export function DisneySplash({
   lang = 'sk',
   variant = 'fullscreen',
-  festive = true,
+  newYear = true,
   className,
   exiting = false,
   label,
 }: DisneySplashProps) {
   const ui = translations[lang].ui
   const status = label ?? ui.preloadLoading
-  const festiveLine = lang === 'sk' ? 'Šťastné a veselé' : 'Season’s greetings'
+  const year = celebrationYear()
+  const nyeLine = lang === 'sk' ? 'Šťastný nový rok' : 'Happy New Year'
   const isFull = variant === 'fullscreen'
+  const arcGradId = `disney-arc-${useId().replace(/:/g, '')}`
+  const nyeGradId = `disney-nye-${useId().replace(/:/g, '')}`
 
   return (
     <div
       className={cn(
         isFull ? 'disney-intro' : 'disney-splash-inline',
-        festive && 'disney-intro--festive',
+        newYear && 'disney-intro--nye',
         exiting && 'disney-intro--exit',
         className,
       )}
@@ -94,9 +119,10 @@ export function DisneySplash({
       aria-label={ui.preloadAria}
     >
       <div className="disney-intro__glow" aria-hidden />
-      {festive ? <div className="disney-intro__festive-glow" aria-hidden /> : null}
+      {newYear ? <div className="disney-intro__nye-glow" aria-hidden /> : null}
       <div className="disney-intro__stars" aria-hidden />
-      {festive ? <SnowField count={isFull ? 32 : 16} /> : null}
+      {newYear ? <GoldMotes count={isFull ? 16 : 8} /> : null}
+      {newYear ? <FireworkSky count={isFull ? 6 : 3} /> : null}
 
       <div className={cn('disney-intro__stage', !isFull && 'disney-intro__stage--inline')}>
         <svg
@@ -110,40 +136,49 @@ export function DisneySplash({
           <path
             className="disney-intro__arc-path"
             d="M20 95 C 70 18, 250 18, 300 95"
-            stroke={festive ? 'url(#disneyArcFestive)' : 'url(#disneyArcGrad)'}
+            stroke={newYear ? `url(#${nyeGradId})` : `url(#${arcGradId})`}
             strokeWidth="3.5"
             strokeLinecap="round"
           />
           <defs>
-            <linearGradient id="disneyArcGrad" x1="20" y1="40" x2="300" y2="40">
+            <linearGradient id={arcGradId} x1="20" y1="40" x2="300" y2="40">
               <stop offset="0%" stopColor="#7eb6ff" stopOpacity="0.15" />
               <stop offset="45%" stopColor="#ffffff" stopOpacity="1" />
               <stop offset="100%" stopColor="#7eb6ff" stopOpacity="0.15" />
             </linearGradient>
-            <linearGradient id="disneyArcFestive" x1="20" y1="40" x2="300" y2="40">
-              <stop offset="0%" stopColor="#ffd28a" stopOpacity="0.2" />
-              <stop offset="40%" stopColor="#fff6e8" stopOpacity="1" />
-              <stop offset="70%" stopColor="#ffb4a8" stopOpacity="0.85" />
+            <linearGradient id={nyeGradId} x1="20" y1="40" x2="300" y2="40">
+              <stop offset="0%" stopColor="#9fd0ff" stopOpacity="0.2" />
+              <stop offset="38%" stopColor="#fff6e0" stopOpacity="1" />
+              <stop offset="68%" stopColor="#ffd27a" stopOpacity="0.95" />
               <stop offset="100%" stopColor="#7eb6ff" stopOpacity="0.2" />
             </linearGradient>
           </defs>
         </svg>
 
-        <div className={cn('disney-intro__avatar', festive && 'disney-intro__avatar--festive')}>
+        <div className={cn('disney-intro__avatar', newYear && 'disney-intro__avatar--nye')}>
           <ProfilePhoto
             className="disney-intro__avatar-img"
             priority
             sizes={isFull ? '7rem' : '3.75rem'}
           />
-          {festive ? <span className="disney-intro__wreath" aria-hidden /> : null}
+          {newYear ? <span className="disney-intro__orbit" aria-hidden /> : null}
         </div>
 
         {isFull ? (
           <>
             <h1 className="disney-intro__name">Peter Dinis</h1>
             <p className="disney-intro__role">{ui.preloadRole}</p>
-            {festive ? <p className="disney-intro__festive-line">{festiveLine}</p> : null}
+            {newYear ? (
+              <>
+                <p className="disney-intro__year">{year}</p>
+                <p className="disney-intro__nye-line">{nyeLine}</p>
+              </>
+            ) : null}
           </>
+        ) : newYear ? (
+          <p className="disney-intro__nye-line disney-intro__nye-line--inline">
+            {nyeLine} {year}
+          </p>
         ) : null}
 
         <p className="disney-intro__loading">{status}</p>

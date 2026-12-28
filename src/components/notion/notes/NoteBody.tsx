@@ -108,7 +108,7 @@ const styles = stylex.create({
     fontSize: 15,
     lineHeight: 1.625,
     color: colors.mutedForeground,
-    fontStyle: 'italic',
+    fontStyle: 'normal',
   },
   cite: {
     marginTop: '0.5rem',

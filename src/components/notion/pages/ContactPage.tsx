@@ -1,249 +1,318 @@
 'use client'
 
-import * as stylex from '@stylexjs/stylex'
-import type { ReactNode } from 'react'
+import { useEffect, useState } from 'react'
 import { BrandIcon } from '@/components/icons/BrandIcon'
-import { Button } from '@/components/ui/button'
+import {
+  Briefcase,
+  ChevronDown,
+  Copy,
+  FileText,
+  Home,
+  Leaf,
+  Mail,
+  MapPin,
+  NotebookPen,
+  Phone,
+  Radio,
+  Rocket,
+  Wrench,
+  Zap,
+} from '@/components/icons/pulso'
+import { ScrollReveal } from '@/components/streaming/ScrollReveal'
 import { EmailDisplay } from '@/components/ui/EmailDisplay'
 import { ExternalLink } from '@/components/ui/ExternalLink'
 import { MailtoLink } from '@/components/ui/MailtoLink'
 import { ProfilePhoto } from '@/components/ui/ProfilePhoto'
+import { availability, availabilityTone } from '@/data/availability'
 import { profile, socials } from '@/data/portfolio'
 import { notionPageBlocks } from '@/i18n/notion-blocks-content'
 import { type Lang, translations } from '@/i18n/translations'
+import { decodeEmail } from '@/lib/email'
 import { pageHref } from '@/lib/portfolio-route'
-import { sx } from '@/lib/sx'
-import { shared } from '@/styles/shared.stylex'
-import { colors } from '@/styles/tokens.stylex'
-import {
-  BlockCallout,
-  BlockDivider,
-  BlockHeading,
-  BlockText,
-  PageShell,
-  PageTitle,
-  PropertyRow,
-  PropertyTable,
-} from '../blocks'
-import { MotionSection } from '../motion'
+import { NotionLink } from '../NotionLink'
 import { getNotionPages } from '../nav'
-import {
-  BlockBookmark,
-  BlockCalloutRich,
-  BlockColumns,
-  BlockPageLink,
-  BlockTodoList,
-  BlockToggleGroup,
-} from '../notion-blocks'
-import { PageCover } from '../PageCover'
 
-const styles = stylex.create({
-  value: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '0.5rem',
-  },
-  link: {
-    color: {
-      default: colors.primary,
-      ':hover': colors.primary,
-    },
-    textDecorationLine: {
-      default: 'none',
-      ':hover': 'underline',
-    },
-  },
-  photoCol: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'flex-start',
-    justifyContent: 'center',
-    gap: '0.75rem',
-  },
-  photo: {
-    height: '3.5rem',
-    width: '3.5rem',
-    overflow: 'hidden',
-    borderRadius: 9999,
-    borderWidth: 1,
-    borderStyle: 'solid',
-    borderColor: colors.border,
-  },
-  ctaBtn: {
-    height: '2rem',
-    paddingInline: '1rem',
-  },
-  section: {
-    marginTop: '1.5rem',
-  },
-  socialRow: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    gap: '0.75rem',
-  },
-  socialList: {
-    display: 'flex',
-    gap: '0.5rem',
-  },
-  socialLink: {
-    display: 'inline-flex',
-    height: '2rem',
-    width: '2rem',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 2,
-    borderWidth: 1,
-    borderStyle: 'solid',
-    borderColor: {
-      default: colors.border,
-      ':hover': 'color-mix(in srgb, var(--primary) 50%, transparent)',
-    },
-    backgroundColor: colors.card,
-    color: {
-      default: 'inherit',
-      ':hover': colors.primary,
-    },
-    transitionProperty: 'color, border-color',
-    transitionDuration: '150ms',
-  },
-  pagesLead: {
-    marginBottom: '0.5rem',
-    fontWeight: 600,
-    color: colors.foreground,
-  },
-})
-
-function ContactValue({
-  label,
-  value,
-  href,
-  mailto,
-}: {
-  label: string
-  value?: ReactNode
-  href?: string
-  mailto?: boolean
-}) {
-  const inner = <span {...sx(styles.value)}>{value}</span>
-  if (mailto) {
-    return (
-      <MailtoLink {...sx(styles.link)} aria-label={label}>
-        {inner}
-      </MailtoLink>
-    )
-  }
-  if (href) {
-    return (
-      <a {...sx(styles.link)} href={href}>
-        {inner}
-      </a>
-    )
-  }
-  return inner
-}
+const PAGE_ICONS = {
+  about: Home,
+  now: Radio,
+  tech: Zap,
+  experience: Briefcase,
+  projects: Rocket,
+  notes: NotebookPen,
+  oss: Leaf,
+  uses: Wrench,
+  cv: FileText,
+  contact: Mail,
+} as const
 
 export function ContactPage({ lang }: { lang: Lang }) {
   const t = translations[lang]
   const ui = t.ui
   const blocks = notionPageBlocks[lang].contact
-  const navPages = getNotionPages(lang).filter((page) => page.id !== 'contact')
+  const tone = availabilityTone[availability.status]
+  const [copied, setCopied] = useState(false)
+  const copy = {
+    eyebrow: lang === 'sk' ? 'Spojme sa' : 'Let’s connect',
+    call: lang === 'sk' ? 'Zavolať' : 'Call',
+    write: lang === 'sk' ? 'Napísať e-mail' : 'Write an email',
+    profiles: lang === 'sk' ? 'Profily' : 'Profiles',
+    openMaps: lang === 'sk' ? 'Otvoriť mapu' : 'Open map',
+    explore: lang === 'sk' ? 'Ďalej v portfóliu' : 'More in the portfolio',
+  }
+  const explorePages = getNotionPages(lang).filter((page) => page.id !== 'contact')
+
+  useEffect(() => {
+    if (!copied) return
+    const timer = window.setTimeout(() => setCopied(false), 1800)
+    return () => window.clearTimeout(timer)
+  }, [copied])
+
+  const copyEmail = async () => {
+    const email = decodeEmail()
+    try {
+      await navigator.clipboard.writeText(email)
+      setCopied(true)
+      return
+    } catch {
+      /* Clipboard API can fail without a focused document — fall back. */
+    }
+    const field = document.createElement('textarea')
+    field.value = email
+    field.style.position = 'fixed'
+    field.style.left = '-9999px'
+    document.body.appendChild(field)
+    field.select()
+    const ok = document.execCommand('copy')
+    document.body.removeChild(field)
+    setCopied(ok)
+  }
 
   return (
-    <PageShell cover={<PageCover variant="contact" />}>
-      <MotionSection>
-        <PageTitle icon="✉️" description={ui.contactLead}>
-          {ui.contact}
-        </PageTitle>
-      </MotionSection>
+    <div className="streaming-browse streaming-contact">
+      <header className="streaming-browse__header">
+        <p className="streaming-browse__eyebrow">{copy.eyebrow}</p>
+        <h1 className="streaming-browse__title">{ui.contact}</h1>
+        <p className="streaming-browse__subtitle">{ui.contactLead}</p>
+      </header>
 
-      <MotionSection delay={0.06}>
-        <BlockColumns cols={2}>
-          <div>
-            <BlockText>{ui.contactText}</BlockText>
-          </div>
-          <div {...sx(styles.photoCol)}>
-            <ProfilePhoto className={sx(styles.photo).className} />
-            <MailtoLink>
-              <Button className={sx(styles.ctaBtn).className}>{ui.getInTouch}</Button>
-            </MailtoLink>
-          </div>
-        </BlockColumns>
-      </MotionSection>
-
-      <MotionSection delay={0.1} className={sx(styles.section).className}>
-        <PropertyTable>
-          <PropertyRow label={ui.emailLabel}>
-            <ContactValue label={ui.emailLabel} value={<EmailDisplay />} mailto />
-          </PropertyRow>
-          <PropertyRow label={ui.phoneLabel}>
-            <ContactValue
-              label={ui.phoneLabel}
-              value={profile.phone}
-              href={`tel:${profile.phoneHref}`}
-            />
-          </PropertyRow>
-          <PropertyRow label={ui.locationLabel}>
-            <ContactValue label={ui.locationLabel} value={ui.contactLocation} />
-          </PropertyRow>
-        </PropertyTable>
-      </MotionSection>
-
-      <MotionSection delay={0.14} className={sx(styles.section).className}>
-        <BlockHeading>{blocks.faqTitle}</BlockHeading>
-        <BlockToggleGroup
-          items={blocks.faq.map((item) => ({
-            title: item.title,
-            body: <BlockText>{item.body}</BlockText>,
-          }))}
-        />
-      </MotionSection>
-
-      <MotionSection delay={0.18} className={sx(styles.section).className}>
-        {blocks.bookmarks.map((bookmark) => (
-          <BlockBookmark key={bookmark.href} {...bookmark} />
-        ))}
-      </MotionSection>
-
-      <MotionSection delay={0.22} className={sx(styles.section).className}>
-        <BlockCalloutRich title={blocks.nextStepsTitle} variant="info">
-          <BlockTodoList items={blocks.nextSteps} />
-        </BlockCalloutRich>
-        <BlockCallout variant="idea">{t.profile.tagline}</BlockCallout>
-      </MotionSection>
-
-      <MotionSection delay={0.26} className={sx(styles.section).className}>
-        <BlockDivider />
-        <BlockHeading>{ui.followMe}</BlockHeading>
-        <div {...sx(styles.socialRow)}>
-          <ul {...sx(styles.socialList)}>
-            {socials.map((s) => (
-              <li key={s.name}>
-                <ExternalLink
-                  href={s.url}
-                  aria-label={s.name}
-                  title={s.name}
-                  {...sx(styles.socialLink)}
+      <div className="streaming-browse__body">
+        <ScrollReveal>
+          <section
+            className="streaming-panel streaming-contact__hero"
+            aria-labelledby="contact-hero"
+          >
+            <div className="streaming-contact__hero-copy">
+              <p className="streaming-kicker">{ui.availabilityNow}</p>
+              <h2 id="contact-hero" className="streaming-section-title">
+                {ui.getInTouch}
+              </h2>
+              <p className="streaming-contact__lead">{ui.contactText}</p>
+              <p className="streaming-contact__status">
+                <span
+                  className={`streaming-profile__status-badge streaming-profile__status-badge--${availability.status}`}
                 >
-                  <BrandIcon slug={s.icon} className={sx(shared.iconSm).className} label={s.name} />
-                </ExternalLink>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </MotionSection>
+                  <span className="streaming-contact__status-dot" aria-hidden />
+                  {tone.label[lang]}
+                </span>
+                <span>{availability.workMode[lang]}</span>
+              </p>
+              <div className="streaming-contact__actions">
+                <MailtoLink
+                  className="streaming-btn streaming-btn--primary"
+                  mailto={{
+                    subject: lang === 'sk' ? 'Spolupráca' : 'Collaboration',
+                  }}
+                >
+                  <Mail size={16} strokeWidth={1.75} aria-hidden />
+                  {copy.write}
+                </MailtoLink>
+                <button
+                  type="button"
+                  className="streaming-btn streaming-btn--ghost"
+                  onClick={() => void copyEmail()}
+                >
+                  <Copy size={16} strokeWidth={1.75} aria-hidden />
+                  {copied ? ui.cmdEmailCopied : ui.cmdCopyEmail}
+                </button>
+                <a className="streaming-btn streaming-btn--ghost" href={`tel:${profile.phoneHref}`}>
+                  <Phone size={16} strokeWidth={1.75} aria-hidden />
+                  {copy.call}
+                </a>
+              </div>
+            </div>
 
-      <MotionSection delay={0.3} className={sx(styles.section).className}>
-        <BlockText className={sx(styles.pagesLead).className}>{ui.notionPages}</BlockText>
-        {navPages.map((page) => (
-          <BlockPageLink
-            key={page.id}
-            href={pageHref(lang, page.id)}
-            icon={page.icon}
-            label={page.label}
-          />
-        ))}
-      </MotionSection>
-    </PageShell>
+            <div className="streaming-contact__portrait">
+              <ProfilePhoto
+                className="streaming-contact__photo"
+                sizes="(max-width: 720px) 7.5rem, 10.5rem"
+                priority
+              />
+              <p className="streaming-contact__name">{profile.name}</p>
+              <p className="streaming-contact__role">{t.profile.title}</p>
+            </div>
+          </section>
+        </ScrollReveal>
+
+        <ScrollReveal delay={60}>
+          <section className="streaming-contact__methods" aria-label={ui.contact}>
+            <MailtoLink className="streaming-contact__method">
+              <span className="streaming-contact__method-icon" aria-hidden>
+                <Mail size={18} strokeWidth={1.75} />
+              </span>
+              <span className="streaming-contact__method-label">{ui.emailLabel}</span>
+              <span className="streaming-contact__method-value">
+                <EmailDisplay />
+              </span>
+            </MailtoLink>
+
+            <a className="streaming-contact__method" href={`tel:${profile.phoneHref}`}>
+              <span className="streaming-contact__method-icon" aria-hidden>
+                <Phone size={18} strokeWidth={1.75} />
+              </span>
+              <span className="streaming-contact__method-label">{ui.phoneLabel}</span>
+              <span className="streaming-contact__method-value">{profile.phone}</span>
+            </a>
+
+            <ExternalLink
+              className="streaming-contact__method"
+              href={`https://maps.google.com/?q=${encodeURIComponent(ui.contactLocation)}`}
+            >
+              <span className="streaming-contact__method-icon" aria-hidden>
+                <MapPin size={18} strokeWidth={1.75} />
+              </span>
+              <span className="streaming-contact__method-label">{ui.locationLabel}</span>
+              <span className="streaming-contact__method-value">
+                {ui.contactLocation}
+                <span className="streaming-contact__method-hint">{copy.openMaps}</span>
+              </span>
+            </ExternalLink>
+          </section>
+        </ScrollReveal>
+
+        <ScrollReveal delay={100}>
+          <section className="streaming-contact__faq" aria-labelledby="contact-faq">
+            <h2 id="contact-faq" className="streaming-contact__heading">
+              {blocks.faqTitle}
+            </h2>
+            <div className="streaming-contact__faq-list">
+              {blocks.faq.map((item, index) => (
+                <details key={item.title} className="streaming-faq" open={index === 0}>
+                  <summary className="streaming-faq__summary">
+                    <span>{item.title}</span>
+                    <ChevronDown className="streaming-faq__icon" size={18} strokeWidth={1.75} />
+                  </summary>
+                  <p className="streaming-faq__body">{item.body}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+        </ScrollReveal>
+
+        <ScrollReveal delay={140}>
+          <section className="streaming-contact__profiles" aria-labelledby="contact-profiles">
+            <h2 id="contact-profiles" className="streaming-contact__heading">
+              {copy.profiles}
+            </h2>
+            <div className="streaming-contact__profile-grid">
+              {blocks.bookmarks.map((bookmark) => {
+                const social = socials.find((item) => item.url === bookmark.href)
+                return (
+                  <ExternalLink
+                    key={bookmark.href}
+                    href={bookmark.href}
+                    className="streaming-contact__profile"
+                  >
+                    <span className="streaming-contact__profile-icon" aria-hidden>
+                      <BrandIcon
+                        slug={social?.icon ?? 'github'}
+                        size={22}
+                        label={bookmark.title}
+                        theme="dark"
+                      />
+                    </span>
+                    <span>
+                      <span className="streaming-contact__profile-title">{bookmark.title}</span>
+                      <span className="streaming-contact__profile-desc">
+                        {bookmark.description}
+                      </span>
+                    </span>
+                  </ExternalLink>
+                )
+              })}
+            </div>
+          </section>
+        </ScrollReveal>
+
+        <ScrollReveal delay={180}>
+          <section className="streaming-panel" aria-labelledby="contact-steps">
+            <p className="streaming-kicker">{blocks.nextStepsTitle}</p>
+            <h2 id="contact-steps" className="streaming-section-title">
+              {lang === 'sk' ? 'Ako to prebehne' : 'How it works'}
+            </h2>
+            <ol className="streaming-contact__steps">
+              {blocks.nextSteps.map((step, index) => (
+                <li key={step.text} className="streaming-contact__step">
+                  <span className="streaming-contact__step-num">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <span>{step.text}</span>
+                </li>
+              ))}
+            </ol>
+          </section>
+        </ScrollReveal>
+
+        <ScrollReveal delay={220}>
+          <section
+            className="streaming-panel streaming-contact__close"
+            aria-labelledby="contact-close"
+          >
+            <p className="streaming-kicker">{profile.name}</p>
+            <h2 id="contact-close" className="streaming-contact__quote">
+              {t.profile.tagline}
+            </h2>
+            <div className="streaming-contact__follow">
+              <p className="streaming-contact__follow-label">{ui.followMe}</p>
+              <div className="streaming-contact__follow-row">
+                {socials.map((social) => (
+                  <ExternalLink
+                    key={social.name}
+                    href={social.url}
+                    className="streaming-btn streaming-btn--ghost streaming-contact__follow-link"
+                  >
+                    <BrandIcon slug={social.icon} size={16} label={social.name} theme="dark" />
+                    {social.name}
+                  </ExternalLink>
+                ))}
+              </div>
+            </div>
+          </section>
+        </ScrollReveal>
+
+        <ScrollReveal delay={260}>
+          <nav className="streaming-contact__explore" aria-labelledby="contact-explore">
+            <h2 id="contact-explore" className="streaming-contact__heading">
+              {copy.explore}
+            </h2>
+            <ul className="streaming-contact__explore-grid">
+              {explorePages.map((page) => {
+                const Icon = PAGE_ICONS[page.id]
+                return (
+                  <li key={page.id}>
+                    <NotionLink
+                      href={pageHref(lang, page.id)}
+                      className="streaming-contact__explore-link"
+                    >
+                      <Icon size={16} strokeWidth={1.75} aria-hidden />
+                      <span>{page.label}</span>
+                    </NotionLink>
+                  </li>
+                )
+              })}
+            </ul>
+          </nav>
+        </ScrollReveal>
+      </div>
+    </div>
   )
 }

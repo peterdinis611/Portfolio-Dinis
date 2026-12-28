@@ -6,14 +6,22 @@ import { getSiteUrl, seoCopy } from '@/lib/seo'
 
 const montserrat = Montserrat({
   subsets: ['latin', 'latin-ext'],
+  weight: 'variable',
   variable: '--font-montserrat',
   display: 'swap',
+  preload: true,
+  adjustFontFallback: true,
+  fallback: ['ui-sans-serif', 'system-ui', 'sans-serif'],
 })
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ['latin', 'latin-ext'],
+  weight: 'variable',
   variable: '--font-jakarta',
   display: 'swap',
+  preload: true,
+  adjustFontFallback: true,
+  fallback: ['ui-sans-serif', 'system-ui', 'sans-serif'],
 })
 
 export const metadata: Metadata = {

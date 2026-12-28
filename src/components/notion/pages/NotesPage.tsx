@@ -50,6 +50,28 @@ const styles = stylex.create({
 
 const SORTS: NotesSort[] = ['newest', 'reading', 'az']
 
+function formatNotesCount(lang: Lang, count: number, kind: 'results' | 'articles'): string {
+  if (lang === 'en') {
+    const noun =
+      kind === 'results'
+        ? count === 1
+          ? 'result'
+          : 'results'
+        : count === 1
+          ? 'article'
+          : 'articles'
+    return `${count} ${noun}`
+  }
+  if (kind === 'results') {
+    if (count === 1) return '1 výsledok'
+    if (count >= 2 && count <= 4) return `${count} výsledky`
+    return `${count} výsledkov`
+  }
+  if (count === 1) return '1 článok'
+  if (count >= 2 && count <= 4) return `${count} články`
+  return `${count} článkov`
+}
+
 function parseNotesParams(searchParams: URLSearchParams): {
   q: string
   tag: string | null
@@ -219,7 +241,10 @@ export function NotesPage({ lang }: { lang: Lang }) {
           {ui.notesRss}
         </a>
 
-        <section className="streaming-browse__search" aria-label={ui.notesSearch}>
+        <section
+          className="streaming-browse__search streaming-series__search-row"
+          aria-label={ui.notesSearch}
+        >
           <label className="streaming-browse__search-btn streaming-series__search">
             <Search className="streaming-browse__search-icon" strokeWidth={1.75} aria-hidden />
             <span className="sr-only">{ui.notesSearch}</span>
@@ -246,10 +271,6 @@ export function NotesPage({ lang }: { lang: Lang }) {
               <kbd className="streaming-browse__kbd">/</kbd>
             )}
           </label>
-        </section>
-
-        <div className="streaming-series__toolbar">
-          <HubPills items={pills} className="streaming-browse__pills" />
           <Select value={sort} onValueChange={(value) => setSort(value as NotesSort)}>
             <SelectTrigger className="notes-sort-trigger" aria-label={ui.notesSort}>
               <SelectValue placeholder={ui.notesSort} />
@@ -262,7 +283,9 @@ export function NotesPage({ lang }: { lang: Lang }) {
               ))}
             </SelectContent>
           </Select>
-        </div>
+        </section>
+
+        <HubPills items={pills} className="streaming-browse__pills" />
       </header>
 
       <div className="streaming-browse__body">
@@ -303,8 +326,8 @@ export function NotesPage({ lang }: { lang: Lang }) {
             </h2>
             <p className="streaming-series__count" aria-live="polite">
               {isFiltering
-                ? ui.notesResultsCount.replace('{count}', String(sorted.length))
-                : ui.notesResultsAll.replace('{count}', String(notes.length))}
+                ? formatNotesCount(lang, sorted.length, 'results')
+                : formatNotesCount(lang, notes.length, 'articles')}
             </p>
           </div>
 

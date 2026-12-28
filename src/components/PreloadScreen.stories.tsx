@@ -17,7 +17,7 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const ChristmasIntro: Story = {}
+export const NewYearIntro: Story = {}
 
 export const Slovak: Story = {
   args: { lang: 'sk', force: true },

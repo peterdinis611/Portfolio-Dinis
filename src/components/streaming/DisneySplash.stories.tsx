@@ -8,17 +8,17 @@ const meta = {
   args: {
     lang: 'en',
     variant: 'fullscreen',
-    festive: true,
+    newYear: true,
   },
 } satisfies Meta<typeof DisneySplash>
 
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Festive: Story = {}
+export const NewYear: Story = {}
 
 export const Inline: Story = {
-  args: { variant: 'inline', festive: true },
+  args: { variant: 'inline', newYear: true },
 }
 
 export const Slovak: Story = {

@@ -694,7 +694,7 @@ const styles = stylex.create({
     },
     paddingLeft: '0.75rem',
     fontSize: 14,
-    fontStyle: 'italic',
+    fontStyle: 'normal',
     lineHeight: 1.625,
     color: colors.mutedForeground,
   },

@@ -12,7 +12,7 @@ type PreloadScreenProps = {
 }
 
 /** Bump when intro visuals change so returning visitors see the new splash once. */
-export const DISNEY_INTRO_SESSION_KEY = 'portfolio-disney-intro-v3-xmas'
+export const DISNEY_INTRO_SESSION_KEY = 'portfolio-disney-intro-v4-nye'
 
 function shouldSkipIntro(force: boolean): boolean {
   if (force) return false
@@ -46,8 +46,8 @@ export function PreloadScreen({ lang = 'sk', onDone, force = false }: PreloadScr
     }
 
     setPhase('enter')
-    const hold = window.setTimeout(() => setPhase('hold'), 520)
-    const exit = window.setTimeout(() => setPhase('exit'), 1480)
+    const hold = window.setTimeout(() => setPhase('hold'), 640)
+    const exit = window.setTimeout(() => setPhase('exit'), 2360)
     const done = window.setTimeout(() => {
       try {
         sessionStorage.setItem(DISNEY_INTRO_SESSION_KEY, '1')
@@ -59,7 +59,7 @@ export function PreloadScreen({ lang = 'sk', onDone, force = false }: PreloadScr
         doneRef.current = true
         onDone?.()
       }
-    }, 1820)
+    }, 2720)
 
     return () => {
       window.clearTimeout(hold)
@@ -71,14 +71,14 @@ export function PreloadScreen({ lang = 'sk', onDone, force = false }: PreloadScr
   if (phase === 'gone') return null
 
   if (phase === 'boot') {
-    return <div className="disney-intro disney-intro--festive" aria-hidden />
+    return <div className="disney-intro disney-intro--nye" aria-hidden />
   }
 
   return (
     <DisneySplash
       lang={lang}
       variant="fullscreen"
-      festive
+      newYear
       exiting={phase === 'exit'}
       label={phase === 'exit' ? ui.preloadDone : ui.preloadLoading}
     />

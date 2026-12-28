@@ -13,5 +13,5 @@ export function StreamingSuspenseFallback({ lang }: { lang?: Lang } = {}) {
   const segment = pathname?.split('/').filter(Boolean)[0]
   const resolved: Lang = lang ?? (isLocale(segment) ? segment : 'sk')
 
-  return <DisneySplash lang={resolved} variant="inline" festive />
+  return <DisneySplash lang={resolved} variant="inline" newYear />
 }

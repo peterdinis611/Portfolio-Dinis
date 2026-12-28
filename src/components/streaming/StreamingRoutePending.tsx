@@ -12,7 +12,7 @@ export function StreamingRoutePending({ lang, active }: { lang: Lang; active: bo
 
   return (
     <div className="disney-route-pending" aria-busy="true">
-      <DisneySplash lang={lang} variant="inline" festive label={label} />
+      <DisneySplash lang={lang} variant="inline" newYear label={label} />
     </div>
   )
 }
