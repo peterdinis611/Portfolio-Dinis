@@ -8,8 +8,8 @@ export const nowSnapshot = {
   availability,
   focusing: [
     {
-      sk: 'R&D vo Fluent UI / design systémoch v IBA.CZ',
-      en: 'R&D on Fluent UI / design systems at IBA.CZ',
+      sk: 'Štyri React/Next.js aplikácie v IBA Group CZ/SK — certifikáty, BIM, mapy a firemný portál',
+      en: 'Four React/Next.js apps at IBA Group CZ/SK — certificates, BIM, maps, and the company portal',
     },
     {
       sk: 'Side projekty — Pulse API Client, Boom Scope, SPST Knižnica',

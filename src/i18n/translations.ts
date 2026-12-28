@@ -43,17 +43,18 @@ export const translations = {
       {
         id: 'iba',
         tier: 'production',
-        role: 'React Developer & Design Systems Engineer',
-        company: 'IBA.CZ · Praha',
+        role: 'React Developer',
+        company: 'IBA Group CZ/SK · kontrakt',
         period: 'nov 2025 — súčasnosť',
         summary:
-          'Design systémy a React aplikácie pre R&D projekty — od Figma po produkčný Fluent UI a SharePoint.',
+          'Štyri súbežné React/Next.js/TypeScript aplikácie; vlastníctvo funkcií od architektúry a state managementu po testovanie a dodanie.',
         highlights: [
-          'Návrh komponentov a design tokenov vo Fluent UI a SharePoint',
-          'Spolupráca s produktom a R&D na konzistentných, prístupných rozhraniach',
-          'Dodávka produkčných React aplikácií s TypeScriptom a enterprise UX štandardmi',
+          'Správa certifikátov: vydávanie a sledovanie certifikátov, automatická kontrola expirácie; komponentový Design Systém (shadcn/ui, TailwindCSS), unit testy vo Vitest.',
+          'BIMids: samoobslužný generátor IDS šablón pre BIM; state management viackrokovej konfigurácie v Redux Toolkit.',
+          'Monitoring stavieb: interaktívne mapy v MapLibre GL, kreslenie a úprava polygónov, filtrovanie rekonštrukcií podľa oblasti.',
+          'Firemný portál: konfigurovateľný dashboard s widgetmi, vyhľadávanie v dokumentoch a zákazkách, podpora migrácie z Express na NestJS, testy vo Vitest a Playwright.',
         ],
-        tech: 'React · TypeScript · Fluent UI · SharePoint · Figma',
+        tech: 'Next.js · TypeScript · App Router · Server Components · SSR · ISR · BFF · Edge Rendering · Zustand · Redux Toolkit · TanStack Query · shadcn/ui · Design Systém · MapLibre GL · NestJS · Drizzle · PostgreSQL',
       },
       {
         id: 'meditorial',
@@ -402,17 +403,18 @@ export const translations = {
       {
         id: 'iba',
         tier: 'production',
-        role: 'React Developer & Design Systems Engineer',
-        company: 'IBA.CZ · Prague',
+        role: 'React Developer',
+        company: 'IBA Group CZ/SK · contract',
         period: 'Nov 2025 — Present',
         summary:
-          'Design systems and React apps for R&D projects — from Figma to production Fluent UI and SharePoint.',
+          'Four concurrent React/Next.js/TypeScript applications; ownership of features from architecture and state management through testing and delivery.',
         highlights: [
-          'Component design and design tokens across Fluent UI and SharePoint',
-          'Collaboration with product and R&D on consistent, accessible interfaces',
-          'Production React applications with TypeScript and enterprise UX standards',
+          'Certificate management: issuing and tracking certificates, automatic expiration monitoring; component Design System (shadcn/ui, TailwindCSS), unit tests in Vitest.',
+          'BIMids: self-service IDS template generator for BIM; multi-step configuration state management in Redux Toolkit.',
+          'Construction monitoring: interactive maps in MapLibre GL, drawing and editing polygons, filtering reconstructions by area.',
+          'Company portal: configurable widget dashboard, search across documents and contracts, support for the Express to NestJS migration, tests in Vitest and Playwright.',
         ],
-        tech: 'React · TypeScript · Fluent UI · SharePoint · Figma',
+        tech: 'Next.js · TypeScript · App Router · Server Components · SSR · ISR · BFF · Edge Rendering · Zustand · Redux Toolkit · TanStack Query · shadcn/ui · Design System · MapLibre GL · NestJS · Drizzle · PostgreSQL',
       },
       {
         id: 'meditorial',

@@ -84,7 +84,7 @@ export const notionPageBlocks: Record<
       basicInfoTitle: 'Základné info',
       currentlyTitle: 'Momentálne',
       currentlyText:
-        'Pracujem na R&D projektoch v IBA.CZ — design systémy, Fluent UI a React aplikácie.',
+        'Pracujem na štyroch súbežných React/Next.js aplikáciách v IBA Group CZ/SK.',
     },
     tech: {
       tocTitle: 'Obsah',
@@ -119,7 +119,7 @@ export const notionPageBlocks: Record<
       highlightsToggle: [
         {
           title: 'Produkčné skúsenosti',
-          body: 'IBA.CZ, Meditorial, JUMP soft a Navisys — healthcare, enterprise, verejný sektor a R&D.',
+          body: 'IBA Group CZ/SK, Meditorial, JUMP soft a Navisys — štyri súbežné React aplikácie, healthcare, enterprise a verejný sektor.',
         },
         {
           title: 'Merateľný dopad',
@@ -213,7 +213,7 @@ export const notionPageBlocks: Record<
       basicInfoTitle: 'Basic info',
       currentlyTitle: 'Currently',
       currentlyText:
-        'Working on R&D projects at IBA.CZ — design systems, Fluent UI, and React applications.',
+        'Working on four concurrent React/Next.js applications at IBA Group CZ/SK.',
     },
     tech: {
       tocTitle: 'Contents',
@@ -247,7 +247,7 @@ export const notionPageBlocks: Record<
       highlightsToggle: [
         {
           title: 'Production experience',
-          body: 'IBA.CZ, Meditorial, JUMP soft, and Navisys — healthcare, enterprise, public sector, and R&D.',
+          body: 'IBA Group CZ/SK, Meditorial, JUMP soft, and Navisys — four concurrent React apps, healthcare, enterprise, and public sector.',
         },
         {
           title: 'Measurable impact',
