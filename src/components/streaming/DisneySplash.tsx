@@ -3,14 +3,15 @@
 import { useId } from 'react'
 import { ProfilePhoto } from '@/components/ui/ProfilePhoto'
 import { type Lang, translations } from '@/i18n/translations'
+import { BIRTHDAY_DAY, type Celebration } from '@/lib/celebration'
 import { cn } from '@/lib/utils'
 
 type DisneySplashProps = {
   lang?: Lang
   /** fullscreen intro vs compact Suspense/route fallback */
   variant?: 'fullscreen' | 'inline'
-  /** New Year midnight atmosphere. */
-  newYear?: boolean
+  /** Seasonal boot atmosphere. Defaults to the plain Disney splash. */
+  celebration?: Celebration
   className?: string
   exiting?: boolean
   label?: string
@@ -42,6 +43,29 @@ const MOTES = [
   { id: 'm14', left: 55, delay: 3.4, dur: 7.9, size: 3, opacity: 0.56 },
   { id: 'm15', left: 73, delay: 2.6, dur: 10.2, size: 2, opacity: 0.4 },
   { id: 'm16', left: 91, delay: 3.7, dur: 8.3, size: 3, opacity: 0.5 },
+] as const
+
+const CONFETTI = [
+  { id: 'c1', left: 8, delay: 0.05, dur: 3.4, drift: -18, spin: 220, tone: 'coral', w: 7, h: 11 },
+  { id: 'c2', left: 16, delay: 0.28, dur: 3.9, drift: 14, spin: -160, tone: 'cream', w: 5, h: 9 },
+  { id: 'c3', left: 24, delay: 0.12, dur: 3.2, drift: -10, spin: 280, tone: 'gold', w: 8, h: 6 },
+  { id: 'c4', left: 33, delay: 0.46, dur: 4.1, drift: 20, spin: -240, tone: 'rose', w: 6, h: 12 },
+  { id: 'c5', left: 41, delay: 0.18, dur: 3.6, drift: -22, spin: 190, tone: 'ice', w: 5, h: 8 },
+  { id: 'c6', left: 52, delay: 0.34, dur: 3.8, drift: 12, spin: -200, tone: 'coral', w: 7, h: 10 },
+  { id: 'c7', left: 61, delay: 0.08, dur: 3.3, drift: -16, spin: 260, tone: 'cream', w: 6, h: 7 },
+  { id: 'c8', left: 70, delay: 0.52, dur: 4.0, drift: 18, spin: -300, tone: 'gold', w: 8, h: 5 },
+  { id: 'c9', left: 78, delay: 0.22, dur: 3.5, drift: -12, spin: 170, tone: 'rose', w: 5, h: 11 },
+  { id: 'c10', left: 87, delay: 0.4, dur: 3.7, drift: 16, spin: -180, tone: 'ice', w: 7, h: 9 },
+  { id: 'c11', left: 12, delay: 0.7, dur: 4.2, drift: 10, spin: 240, tone: 'gold', w: 4, h: 8 },
+  { id: 'c12', left: 47, delay: 0.64, dur: 3.9, drift: -20, spin: -220, tone: 'coral', w: 6, h: 6 },
+  { id: 'c13', left: 66, delay: 0.76, dur: 4.3, drift: 14, spin: 210, tone: 'cream', w: 5, h: 10 },
+  { id: 'c14', left: 92, delay: 0.58, dur: 3.6, drift: -8, spin: -260, tone: 'rose', w: 7, h: 7 },
+] as const
+
+const CANDLES = [
+  { id: 'k1', delay: '0s' },
+  { id: 'k2', delay: '0.35s' },
+  { id: 'k3', delay: '0.7s' },
 ] as const
 
 function celebrationYear(now = new Date()) {
@@ -90,10 +114,46 @@ function GoldMotes({ count }: { count: number }) {
   )
 }
 
+function BirthdayConfetti({ count }: { count: number }) {
+  return (
+    <div className="bday-confetti" aria-hidden>
+      {CONFETTI.slice(0, count).map((piece) => (
+        <span
+          key={piece.id}
+          className={`bday-confetti__piece bday-confetti__piece--${piece.tone}`}
+          style={{
+            left: `${piece.left}%`,
+            width: piece.w,
+            height: piece.h,
+            animationDelay: `${piece.delay}s`,
+            animationDuration: `${piece.dur}s`,
+            ['--bday-drift' as string]: `${piece.drift}px`,
+            ['--bday-spin' as string]: `${piece.spin}deg`,
+          }}
+        />
+      ))}
+    </div>
+  )
+}
+
+function BirthdayCandles() {
+  return (
+    <div className="bday-candles" aria-hidden>
+      {CANDLES.map((candle) => (
+        <span key={candle.id} className="bday-candle">
+          <span className="bday-candle__flame" style={{ animationDelay: candle.delay }} />
+          <span className="bday-candle__wick" />
+          <span className="bday-candle__stick" />
+        </span>
+      ))}
+    </div>
+  )
+}
+
 export function DisneySplash({
   lang = 'sk',
   variant = 'fullscreen',
-  newYear = true,
+  celebration = 'none',
   className,
   exiting = false,
   label,
@@ -102,15 +162,26 @@ export function DisneySplash({
   const status = label ?? ui.preloadLoading
   const year = celebrationYear()
   const nyeLine = lang === 'sk' ? 'Šťastný nový rok' : 'Happy New Year'
+  const birthdayLine = lang === 'sk' ? 'Všetko najlepšie' : 'Happy birthday'
+  const birthdayDate = lang === 'sk' ? `${BIRTHDAY_DAY}. január` : `January ${BIRTHDAY_DAY}`
   const isFull = variant === 'fullscreen'
+  const isNye = celebration === 'nye'
+  const isBirthday = celebration === 'birthday'
   const arcGradId = `disney-arc-${useId().replace(/:/g, '')}`
   const nyeGradId = `disney-nye-${useId().replace(/:/g, '')}`
+  const bdayGradId = `disney-bday-${useId().replace(/:/g, '')}`
+  const arcStroke = isBirthday
+    ? `url(#${bdayGradId})`
+    : isNye
+      ? `url(#${nyeGradId})`
+      : `url(#${arcGradId})`
 
   return (
     <div
       className={cn(
         isFull ? 'disney-intro' : 'disney-splash-inline',
-        newYear && 'disney-intro--nye',
+        isNye && 'disney-intro--nye',
+        isBirthday && 'disney-intro--bday',
         exiting && 'disney-intro--exit',
         className,
       )}
@@ -119,10 +190,12 @@ export function DisneySplash({
       aria-label={ui.preloadAria}
     >
       <div className="disney-intro__glow" aria-hidden />
-      {newYear ? <div className="disney-intro__nye-glow" aria-hidden /> : null}
+      {isNye ? <div className="disney-intro__nye-glow" aria-hidden /> : null}
+      {isBirthday ? <div className="disney-intro__bday-glow" aria-hidden /> : null}
       <div className="disney-intro__stars" aria-hidden />
-      {newYear ? <GoldMotes count={isFull ? 16 : 8} /> : null}
-      {newYear ? <FireworkSky count={isFull ? 6 : 3} /> : null}
+      {isNye ? <GoldMotes count={isFull ? 16 : 8} /> : null}
+      {isNye ? <FireworkSky count={isFull ? 6 : 3} /> : null}
+      {isBirthday ? <BirthdayConfetti count={isFull ? 14 : 8} /> : null}
 
       <div className={cn('disney-intro__stage', !isFull && 'disney-intro__stage--inline')}>
         <svg
@@ -136,7 +209,7 @@ export function DisneySplash({
           <path
             className="disney-intro__arc-path"
             d="M20 95 C 70 18, 250 18, 300 95"
-            stroke={newYear ? `url(#${nyeGradId})` : `url(#${arcGradId})`}
+            stroke={arcStroke}
             strokeWidth="3.5"
             strokeLinecap="round"
           />
@@ -152,32 +225,57 @@ export function DisneySplash({
               <stop offset="68%" stopColor="#ffd27a" stopOpacity="0.95" />
               <stop offset="100%" stopColor="#7eb6ff" stopOpacity="0.2" />
             </linearGradient>
+            <linearGradient id={bdayGradId} x1="20" y1="40" x2="300" y2="40">
+              <stop offset="0%" stopColor="#ffb199" stopOpacity="0.25" />
+              <stop offset="42%" stopColor="#fff4e8" stopOpacity="1" />
+              <stop offset="70%" stopColor="#ff8d73" stopOpacity="0.95" />
+              <stop offset="100%" stopColor="#ffd7a8" stopOpacity="0.25" />
+            </linearGradient>
           </defs>
         </svg>
 
-        <div className={cn('disney-intro__avatar', newYear && 'disney-intro__avatar--nye')}>
+        <div
+          className={cn(
+            'disney-intro__avatar',
+            isNye && 'disney-intro__avatar--nye',
+            isBirthday && 'disney-intro__avatar--bday',
+          )}
+        >
           <ProfilePhoto
             className="disney-intro__avatar-img"
             priority
             sizes={isFull ? '7rem' : '3.75rem'}
           />
-          {newYear ? <span className="disney-intro__orbit" aria-hidden /> : null}
+          {isNye ? <span className="disney-intro__orbit" aria-hidden /> : null}
+          {isBirthday ? <span className="disney-intro__bday-ring" aria-hidden /> : null}
         </div>
+
+        {isBirthday ? <BirthdayCandles /> : null}
 
         {isFull ? (
           <>
             <h1 className="disney-intro__name">Peter Dinis</h1>
             <p className="disney-intro__role">{ui.preloadRole}</p>
-            {newYear ? (
+            {isNye ? (
               <>
                 <p className="disney-intro__year">{year}</p>
                 <p className="disney-intro__nye-line">{nyeLine}</p>
               </>
             ) : null}
+            {isBirthday ? (
+              <>
+                <p className="disney-intro__bday-date">{birthdayDate}</p>
+                <p className="disney-intro__bday-line">{birthdayLine}</p>
+              </>
+            ) : null}
           </>
-        ) : newYear ? (
+        ) : isNye ? (
           <p className="disney-intro__nye-line disney-intro__nye-line--inline">
             {nyeLine} {year}
+          </p>
+        ) : isBirthday ? (
+          <p className="disney-intro__bday-line disney-intro__bday-line--inline">
+            {birthdayLine} · {birthdayDate}
           </p>
         ) : null}
 

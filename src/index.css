@@ -1909,6 +1909,14 @@ html.has-custom-cursor [contenteditable="true"] {
     radial-gradient(620px 340px at 88% 74%, rgba(255, 196, 110, 0.12), transparent 52%), #030612;
 }
 
+.disney-intro--bday,
+.disney-splash-inline.disney-intro--bday {
+  background:
+    radial-gradient(780px 420px at 50% 12%, rgba(255, 154, 122, 0.22), transparent 58%),
+    radial-gradient(520px 320px at 14% 84%, rgba(255, 206, 150, 0.14), transparent 54%),
+    radial-gradient(480px 280px at 88% 72%, rgba(255, 120, 140, 0.12), transparent 52%), #120910;
+}
+
 .disney-intro--exit {
   opacity: 0;
   visibility: hidden;
@@ -1944,6 +1952,17 @@ html.has-custom-cursor [contenteditable="true"] {
     radial-gradient(circle at 74% 48%, rgba(126, 182, 255, 0.18), transparent 46%);
   filter: blur(14px);
   animation: disney-glow 1.7s ease-in-out both;
+  pointer-events: none;
+}
+
+.disney-intro__bday-glow {
+  position: absolute;
+  inset: 10% 14%;
+  background:
+    radial-gradient(circle at 32% 42%, rgba(255, 168, 128, 0.28), transparent 46%),
+    radial-gradient(circle at 70% 52%, rgba(255, 214, 168, 0.2), transparent 48%);
+  filter: blur(16px);
+  animation: disney-glow 1.8s ease-in-out both;
   pointer-events: none;
 }
 
@@ -2131,6 +2150,10 @@ html.has-custom-cursor [contenteditable="true"] {
   filter: drop-shadow(0 0 14px rgba(255, 214, 140, 0.62));
 }
 
+.disney-intro--bday .disney-intro__arc-path {
+  filter: drop-shadow(0 0 14px rgba(255, 150, 120, 0.62));
+}
+
 .disney-intro__avatar {
   position: relative;
   margin-top: -0.85rem;
@@ -2155,6 +2178,23 @@ html.has-custom-cursor [contenteditable="true"] {
     0 0 0 3px rgba(255, 246, 224, 0.96),
     0 0 0 7px rgba(255, 210, 122, 0.28),
     0 0 44px rgba(255, 206, 120, 0.48);
+}
+
+.disney-intro__avatar--bday .disney-intro__avatar-img {
+  box-shadow:
+    0 0 0 3px rgba(255, 244, 232, 0.96),
+    0 0 0 7px rgba(255, 141, 115, 0.28),
+    0 0 42px rgba(255, 150, 112, 0.46);
+}
+
+.disney-intro__bday-ring {
+  position: absolute;
+  inset: -0.85rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 186, 150, 0.5);
+  box-shadow: 0 0 22px rgba(255, 140, 110, 0.22);
+  animation: bday-ring-pulse 2.8s ease-in-out infinite;
+  pointer-events: none;
 }
 
 .disney-intro__orbit {
@@ -2244,6 +2284,117 @@ html.has-custom-cursor [contenteditable="true"] {
   letter-spacing: 0.14em;
 }
 
+.disney-intro__bday-date {
+  margin-top: 0.7rem;
+  font-family: var(--font-display);
+  font-size: clamp(2.15rem, 8vw, 3.35rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  color: #ffd2c2;
+  text-shadow:
+    0 0 18px rgba(255, 150, 120, 0.5),
+    0 0 40px rgba(255, 120, 96, 0.24);
+  animation: nye-year-in 780ms cubic-bezier(0.16, 1, 0.3, 1) 0.52s both;
+}
+
+.disney-intro__bday-line {
+  margin-top: 0.65rem;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 220, 206, 0.9);
+  animation: disney-name-in 480ms cubic-bezier(0.22, 1, 0.36, 1) 0.72s both;
+}
+
+.disney-intro__bday-line--inline {
+  margin-top: 0.7rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+}
+
+.bday-confetti {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.bday-confetti__piece {
+  --bday-color: #ff8d73;
+  position: absolute;
+  top: -8%;
+  border-radius: 1px;
+  background: var(--bday-color);
+  animation-name: bday-confetti-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.bday-confetti__piece--cream {
+  --bday-color: #fff1e4;
+}
+
+.bday-confetti__piece--gold {
+  --bday-color: #ffd7a8;
+}
+
+.bday-confetti__piece--rose {
+  --bday-color: #ff6f8d;
+}
+
+.bday-confetti__piece--ice {
+  --bday-color: #c9e4ff;
+}
+
+.bday-candles {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.7rem;
+  margin-top: 0.85rem;
+}
+
+.bday-candle {
+  display: flex;
+  width: 0.55rem;
+  flex-direction: column;
+  align-items: center;
+}
+
+.bday-candle__flame {
+  width: 0.42rem;
+  height: 0.7rem;
+  border-radius: 50% 50% 45% 45%;
+  background: radial-gradient(circle at 50% 70%, #fff6d8 0%, #ffb15a 46%, #ff6a3d 100%);
+  box-shadow: 0 0 12px rgba(255, 170, 80, 0.85);
+  transform-origin: 50% 100%;
+  animation: bday-flame 1.15s ease-in-out infinite;
+}
+
+.bday-candle__wick {
+  width: 1px;
+  height: 0.28rem;
+  background: #3a2418;
+}
+
+.bday-candle__stick {
+  width: 0.42rem;
+  height: 1.55rem;
+  border-radius: 0.12rem 0.12rem 0.08rem 0.08rem;
+  background: linear-gradient(180deg, #fff7ef, #ffd0c2 42%, #f0a090);
+  box-shadow: inset -1px 0 0 rgba(120, 40, 40, 0.12);
+}
+
+.bday-candle:nth-child(2) .bday-candle__stick {
+  height: 1.9rem;
+}
+
+.bday-candle:nth-child(3) .bday-candle__stick {
+  height: 1.35rem;
+}
+
 .disney-intro__loading {
   margin-top: 1.35rem;
   font-size: 0.75rem;
@@ -2272,14 +2423,28 @@ html.has-custom-cursor [contenteditable="true"] {
     font-size: 1.2rem;
   }
 
-  .disney-intro__year {
+  .disney-intro__year,
+  .disney-intro__bday-date {
     margin-top: 0.4rem;
-    font-size: 2.35rem;
+    font-size: 2.2rem;
   }
 
   .disney-intro__nye-line,
+  .disney-intro__bday-line,
   .disney-intro__loading {
     margin-top: 0.55rem;
+  }
+
+  .bday-candles {
+    margin-top: 0.5rem;
+  }
+
+  .bday-candle__stick {
+    height: 1.15rem;
+  }
+
+  .bday-candle:nth-child(2) .bday-candle__stick {
+    height: 1.4rem;
   }
 }
 
@@ -2426,13 +2591,54 @@ html.has-custom-cursor [contenteditable="true"] {
   }
 }
 
+@keyframes bday-confetti-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  8% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.15;
+    transform: translate3d(var(--bday-drift, 12px), 112vh, 0) rotate(var(--bday-spin, 180deg));
+  }
+}
+
+@keyframes bday-flame {
+  0%,
+  100% {
+    transform: scale(1) rotate(-4deg);
+    opacity: 0.92;
+  }
+  50% {
+    transform: scale(1.12, 0.9) rotate(5deg);
+    opacity: 1;
+  }
+}
+
+@keyframes bday-ring-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  50% {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .nye-motes__dot,
   .nye-fw__trail,
   .nye-fw__burst,
   .nye-fw__burst::before,
   .nye-fw__burst::after,
-  .disney-intro__orbit {
+  .disney-intro__orbit,
+  .bday-confetti__piece,
+  .bday-candle__flame,
+  .disney-intro__bday-ring {
     animation: none !important;
   }
 
@@ -2450,13 +2656,18 @@ html.has-custom-cursor [contenteditable="true"] {
 :root[data-animations="off"] .disney-intro__role,
 :root[data-animations="off"] .disney-intro__year,
 :root[data-animations="off"] .disney-intro__nye-line,
+:root[data-animations="off"] .disney-intro__bday-date,
+:root[data-animations="off"] .disney-intro__bday-line,
 :root[data-animations="off"] .disney-intro__loading,
 :root[data-animations="off"] .nye-motes__dot,
 :root[data-animations="off"] .nye-fw__trail,
 :root[data-animations="off"] .nye-fw__burst,
 :root[data-animations="off"] .nye-fw__burst::before,
 :root[data-animations="off"] .nye-fw__burst::after,
-:root[data-animations="off"] .disney-intro__orbit {
+:root[data-animations="off"] .disney-intro__orbit,
+:root[data-animations="off"] .bday-confetti__piece,
+:root[data-animations="off"] .bday-candle__flame,
+:root[data-animations="off"] .disney-intro__bday-ring {
   animation: none !important;
   stroke-dashoffset: 0;
   opacity: 1;

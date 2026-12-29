@@ -1,8 +1,12 @@
 import type { Decorator, Preview } from '@storybook/react-vite'
 import { type ReactNode, useRef } from 'react'
 import { RoutePendingProvider } from '../src/components/notion/RoutePending'
-import { DISNEY_INTRO_SESSION_KEY } from '../src/components/PreloadScreen'
 import { AppProviders } from '../src/context/AppProviders'
+import {
+  introSessionKey,
+  readCelebrationOverride,
+  resolveCelebration,
+} from '../src/lib/celebration'
 import { CONTINUE_RESTORE_KEY, CONTINUE_STORAGE_KEY } from '../src/lib/continue-browsing'
 import { setMockLocation } from './mocks/navigation'
 import { disneyTheme } from './theme'
@@ -32,8 +36,13 @@ function StoryFrame({
     appliedKey.current = setupKey
     setMockLocation(pathname)
     try {
-      if (skipIntro) sessionStorage.setItem(DISNEY_INTRO_SESSION_KEY, '1')
-      else sessionStorage.removeItem(DISNEY_INTRO_SESSION_KEY)
+      const celebration = resolveCelebration(
+        new Date(),
+        readCelebrationOverride(window.location.search),
+      )
+      const introKey = introSessionKey(celebration)
+      if (skipIntro) sessionStorage.setItem(introKey, '1')
+      else sessionStorage.removeItem(introKey)
       if (!keepContinue) {
         localStorage.removeItem(CONTINUE_STORAGE_KEY)
         sessionStorage.removeItem(CONTINUE_RESTORE_KEY)

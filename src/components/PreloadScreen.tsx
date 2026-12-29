@@ -3,6 +3,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { DisneySplash } from '@/components/streaming/DisneySplash'
 import { type Lang, translations } from '@/i18n/translations'
+import {
+  type Celebration,
+  introSessionKey,
+  readCelebrationOverride,
+  resolveCelebration,
+} from '@/lib/celebration'
 
 type PreloadScreenProps = {
   lang?: Lang
@@ -12,12 +18,17 @@ type PreloadScreenProps = {
 }
 
 /** Bump when intro visuals change so returning visitors see the new splash once. */
-export const DISNEY_INTRO_SESSION_KEY = 'portfolio-disney-intro-v4-nye'
+export const DISNEY_INTRO_SESSION_KEY = 'portfolio-disney-intro-v5'
 
-function shouldSkipIntro(force: boolean): boolean {
+function currentCelebration(): Celebration {
+  if (typeof window === 'undefined') return 'none'
+  return resolveCelebration(new Date(), readCelebrationOverride(window.location.search))
+}
+
+function shouldSkipIntro(force: boolean, celebration: Celebration): boolean {
   if (force) return false
   try {
-    if (sessionStorage.getItem(DISNEY_INTRO_SESSION_KEY) === '1') return true
+    if (sessionStorage.getItem(introSessionKey(celebration)) === '1') return true
   } catch {
     /* ignore */
   }
@@ -32,11 +43,15 @@ function shouldSkipIntro(force: boolean): boolean {
 
 export function PreloadScreen({ lang = 'sk', onDone, force = false }: PreloadScreenProps) {
   const ui = translations[lang].ui
+  const [celebration, setCelebration] = useState<Celebration>('none')
   const [phase, setPhase] = useState<'boot' | 'enter' | 'hold' | 'exit' | 'gone'>('boot')
   const doneRef = useRef(false)
 
   useEffect(() => {
-    if (shouldSkipIntro(force)) {
+    const nextCelebration = currentCelebration()
+    setCelebration(nextCelebration)
+
+    if (shouldSkipIntro(force, nextCelebration)) {
       setPhase('gone')
       if (!doneRef.current) {
         doneRef.current = true
@@ -50,7 +65,7 @@ export function PreloadScreen({ lang = 'sk', onDone, force = false }: PreloadScr
     const exit = window.setTimeout(() => setPhase('exit'), 2360)
     const done = window.setTimeout(() => {
       try {
-        sessionStorage.setItem(DISNEY_INTRO_SESSION_KEY, '1')
+        sessionStorage.setItem(introSessionKey(nextCelebration), '1')
       } catch {
         /* ignore */
       }
@@ -71,14 +86,14 @@ export function PreloadScreen({ lang = 'sk', onDone, force = false }: PreloadScr
   if (phase === 'gone') return null
 
   if (phase === 'boot') {
-    return <div className="disney-intro disney-intro--nye" aria-hidden />
+    return <div className="disney-intro" aria-hidden />
   }
 
   return (
     <DisneySplash
       lang={lang}
       variant="fullscreen"
-      newYear
+      celebration={celebration}
       exiting={phase === 'exit'}
       label={phase === 'exit' ? ui.preloadDone : ui.preloadLoading}
     />
