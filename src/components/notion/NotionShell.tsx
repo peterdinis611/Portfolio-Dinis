@@ -5,7 +5,7 @@ import dynamic from 'next/dynamic'
 import { usePathname, useRouter } from 'next/navigation'
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Sheet, SheetContent } from '@/components/ui/sheet'
-import { SettingsContext } from '@/context/AppProviders'
+import { useSettings } from '@/context/AppProviders'
 import { translations } from '@/i18n/translations'
 import type { Locale } from '@/lib/locale'
 import { swapLocalePath } from '@/lib/locale'
@@ -105,9 +105,7 @@ export function NotionShell({ locale, children }: NotionShellProps) {
 }
 
 function NotionShellInner({ locale, children }: NotionShellProps) {
-  const settingsActor = SettingsContext.useActorRef()
-  const theme = SettingsContext.useSelector((s) => s.context.theme)
-  const animations = SettingsContext.useSelector((s) => s.context.animations)
+  const { theme, animations, toggleTheme, toggleAnimations } = useSettings()
   const pathname = usePathname()
   const router = useRouter()
   const { showSpinner, begin: beginPending } = useRoutePending()
@@ -300,9 +298,9 @@ function NotionShellInner({ locale, children }: NotionShellProps) {
           actions={{
             theme,
             animations,
-            onToggleTheme: () => settingsActor.send({ type: 'TOGGLE_THEME' }),
+            onToggleTheme: toggleTheme,
             onToggleLang: () => switchLang(locale === 'sk' ? 'en' : 'sk'),
-            onToggleAnimations: () => settingsActor.send({ type: 'TOGGLE_ANIMATIONS' }),
+            onToggleAnimations: toggleAnimations,
           }}
         />
       ) : null}
@@ -318,8 +316,8 @@ function NotionShellInner({ locale, children }: NotionShellProps) {
           onOpenSidebar={() => persistCollapsed(false)}
           onOpenSearch={() => setSearchOpen(true)}
           onLang={switchLang}
-          onTheme={() => settingsActor.send({ type: 'TOGGLE_THEME' })}
-          onAnimations={() => settingsActor.send({ type: 'TOGGLE_ANIMATIONS' })}
+          onTheme={toggleTheme}
+          onAnimations={toggleAnimations}
         />
 
         <main

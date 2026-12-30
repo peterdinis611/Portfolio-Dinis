@@ -1,5 +1,6 @@
 'use client'
 
+import * as stylex from '@stylexjs/stylex'
 import dynamic from 'next/dynamic'
 import { usePathname, useRouter } from 'next/navigation'
 import { type ReactNode, useEffect, useState } from 'react'
@@ -22,15 +23,14 @@ import { getNotionPages } from '@/components/notion/nav'
 import type { NotionPageId } from '@/components/notion/types'
 import { ProfilePhoto } from '@/components/ui/ProfilePhoto'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
-import { SettingsContext } from '@/context/AppProviders'
+import { useSettings } from '@/context/AppProviders'
 import { profile } from '@/data/portfolio'
 import { translations } from '@/i18n/translations'
 import type { Locale } from '@/lib/locale'
 import { swapLocalePath } from '@/lib/locale'
 import { pageHref, parsePortfolioRoute } from '@/lib/portfolio-route'
-import { cn } from '@/lib/utils'
-import * as stylex from '@stylexjs/stylex'
 import { sx } from '@/lib/sx'
+import { cn } from '@/lib/utils'
 import { shared } from '@/styles/shared.stylex'
 
 const styles = stylex.create({
@@ -168,9 +168,7 @@ export function StreamingSidebar({ locale, onOpenSearch }: StreamingSidebarProps
   const ui = translations[locale].ui
   const pages = getNotionPages(locale)
   const labelById = Object.fromEntries(pages.map((p) => [p.id, p.label])) as Record<string, string>
-  const theme = SettingsContext.useSelector((s) => s.context.theme)
-  const animations = SettingsContext.useSelector((s) => s.context.animations)
-  const actor = SettingsContext.useActorRef()
+  const { theme, animations, toggleTheme, toggleAnimations } = useSettings()
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
@@ -339,19 +337,11 @@ export function StreamingSidebar({ locale, onOpenSearch }: StreamingSidebarProps
 
       {settingsOpen ? (
         <div className="streaming-rail-settings" role="dialog" aria-label={ui.notionMenu}>
-          <button
-            type="button"
-            className="streaming-rail-settings__row"
-            onClick={() => actor.send({ type: 'TOGGLE_THEME' })}
-          >
+          <button type="button" className="streaming-rail-settings__row" onClick={toggleTheme}>
             {theme === 'dark' ? <Sun {...sx(shared.iconSm)} /> : <Moon {...sx(shared.iconSm)} />}
             {theme === 'dark' ? ui.themeLight : ui.themeDark}
           </button>
-          <button
-            type="button"
-            className="streaming-rail-settings__row"
-            onClick={() => actor.send({ type: 'TOGGLE_ANIMATIONS' })}
-          >
+          <button type="button" className="streaming-rail-settings__row" onClick={toggleAnimations}>
             <Sparkles {...sx(shared.iconSm)} />
             {animations === 'on' ? ui.animationsOff : ui.animationsOn}
           </button>

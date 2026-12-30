@@ -1,5 +1,6 @@
 'use client'
 
+import * as stylex from '@stylexjs/stylex'
 import dynamic from 'next/dynamic'
 import { usePathname, useRouter } from 'next/navigation'
 import { type ReactNode, Suspense, useCallback, useEffect, useRef, useState } from 'react'
@@ -9,13 +10,12 @@ import type { PortfolioError } from '@/components/notion/portfolio-error'
 import { RoutePendingProvider, useRoutePending } from '@/components/notion/RoutePending'
 import { ScrollToTop } from '@/components/notion/ScrollToTop'
 import { PreloadScreen } from '@/components/PreloadScreen'
-import { SettingsContext } from '@/context/AppProviders'
+import { useSettings } from '@/context/AppProviders'
 import { translations } from '@/i18n/translations'
 import { consumeContinueRestore, paneProgress, snapshotContinue } from '@/lib/continue-browsing'
 import type { Locale } from '@/lib/locale'
 import { swapLocalePath } from '@/lib/locale'
 import { type PortfolioRoute, parsePortfolioRoute, routeToPath } from '@/lib/portfolio-route'
-import * as stylex from '@stylexjs/stylex'
 import { sx } from '@/lib/sx'
 
 const styles = stylex.create({
@@ -35,6 +35,7 @@ const styles = stylex.create({
     scrollBehavior: 'smooth',
   },
 })
+
 import { ContinueBar } from './ContinueBar'
 import { StreamingRoutePending } from './StreamingRoutePending'
 import { StreamingSidebar } from './StreamingSidebar'
@@ -60,9 +61,7 @@ export function StreamingShell({ locale, children }: StreamingShellProps) {
 }
 
 function StreamingShellInner({ locale, children }: StreamingShellProps) {
-  const settingsActor = SettingsContext.useActorRef()
-  const theme = SettingsContext.useSelector((s) => s.context.theme)
-  const animations = SettingsContext.useSelector((s) => s.context.animations)
+  const { theme, animations, toggleTheme, toggleAnimations } = useSettings()
   const pathname = usePathname()
   const router = useRouter()
   const { showSpinner, begin: beginPending } = useRoutePending()
@@ -218,9 +217,9 @@ function StreamingShellInner({ locale, children }: StreamingShellProps) {
           actions={{
             theme,
             animations,
-            onToggleTheme: () => settingsActor.send({ type: 'TOGGLE_THEME' }),
+            onToggleTheme: toggleTheme,
             onToggleLang: () => switchLang(locale === 'sk' ? 'en' : 'sk'),
-            onToggleAnimations: () => settingsActor.send({ type: 'TOGGLE_ANIMATIONS' }),
+            onToggleAnimations: toggleAnimations,
           }}
         />
       ) : null}

@@ -24,7 +24,7 @@ Interactive portfolio with a Notion-like layout: sidebar, document pages, locale
 | Styling | Tailwind CSS v4, shadcn/ui (Radix primitives) |
 | Fonts | Instrument Serif (display), DM Sans (body) via `next/font` |
 | Motion | Motion (`motion/react`, `MOTION_EASE`, `useEnterMotionReady` for SSR-safe enters) |
-| State | XState (`@xstate/react`) — theme / animations |
+| State | React context — theme / animations |
 | Icons | Inlined brand marks + [PulsoIcon](https://www.npmjs.com/package/pulsoicon-react) |
 | Quality | Biome, Vitest, Storybook |
 
@@ -83,11 +83,10 @@ app/
 src/
 ├── components/notion/ # Shell, pages, blocks, motion
 ├── components/ui/     # shadcn primitives
-├── context/           # AppProviders (XState)
+├── context/           # AppProviders (theme / animations)
 ├── data/              # portfolio, notes, technologies
 ├── i18n/              # SK / EN copy
-├── lib/               # seo, routing, locale
-└── machines/          # settingsMachine (theme / animations)
+└── lib/               # seo, routing, locale, settings
 ```
 
 ## Motion conventions (DX)

@@ -38,7 +38,7 @@ function getPrefersReducedMotionServerSnapshot() {
 /**
  * True when OS reduced-motion is on OR user disabled animations
  * (`document.documentElement.dataset.animations === 'off'`).
- * Safe outside Settings/ActorProvider (e.g. `global-error.tsx`).
+ * Safe outside SettingsProvider (e.g. `global-error.tsx`).
  * Both signals use useSyncExternalStore so SSR/hydration stay consistent.
  */
 export function useMotionDisabled() {

@@ -1,21 +1,98 @@
 'use client'
 
-import { createActorContext } from '@xstate/react'
-import { type ReactNode, useEffect, useState } from 'react'
+import {
+  createContext,
+  type ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react'
 import { PortfolioCursor } from '@/components/PortfolioCursor'
 import { ToastProvider } from '@/components/ui/Toast'
-import { settingsMachine } from '@/machines/settingsMachine'
+import type { Theme } from '@/i18n/translations'
+import {
+  type AnimationsPref,
+  applyAnimations,
+  applyTheme,
+  persistAnimations,
+  persistTheme,
+  readStoredAnimations,
+  readStoredTheme,
+} from '@/lib/settings'
 
-export const SettingsContext = createActorContext(settingsMachine)
+type SettingsContextValue = {
+  theme: Theme
+  animations: AnimationsPref
+  setTheme: (theme: Theme) => void
+  toggleTheme: () => void
+  setAnimations: (animations: AnimationsPref) => void
+  toggleAnimations: () => void
+}
 
-function SettingsHydrator({ children }: { children: ReactNode }) {
-  const actor = SettingsContext.useActorRef()
+const SettingsContext = createContext<SettingsContextValue | null>(null)
+
+export function useSettings(): SettingsContextValue {
+  const value = useContext(SettingsContext)
+  if (!value) {
+    throw new Error('useSettings must be used within AppProviders')
+  }
+  return value
+}
+
+function SettingsProvider({ children }: { children: ReactNode }) {
+  const [theme, setThemeState] = useState<Theme>('dark')
+  const [animations, setAnimationsState] = useState<AnimationsPref>('on')
 
   useEffect(() => {
-    actor.send({ type: 'HYDRATE' })
-  }, [actor])
+    const storedTheme = readStoredTheme()
+    const storedAnimations = readStoredAnimations()
+    setThemeState(storedTheme)
+    setAnimationsState(storedAnimations)
+    applyTheme(storedTheme)
+    applyAnimations(storedAnimations)
+  }, [])
 
-  return children
+  const setTheme = useCallback((next: Theme) => {
+    setThemeState(next)
+    persistTheme(next)
+  }, [])
+
+  const toggleTheme = useCallback(() => {
+    setThemeState((current) => {
+      const next = current === 'dark' ? 'light' : 'dark'
+      persistTheme(next)
+      return next
+    })
+  }, [])
+
+  const setAnimations = useCallback((next: AnimationsPref) => {
+    setAnimationsState(next)
+    persistAnimations(next)
+  }, [])
+
+  const toggleAnimations = useCallback(() => {
+    setAnimationsState((current) => {
+      const next = current === 'on' ? 'off' : 'on'
+      persistAnimations(next)
+      return next
+    })
+  }, [])
+
+  const value = useMemo(
+    () => ({
+      theme,
+      animations,
+      setTheme,
+      toggleTheme,
+      setAnimations,
+      toggleAnimations,
+    }),
+    [theme, animations, setTheme, toggleTheme, setAnimations, toggleAnimations],
+  )
+
+  return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>
 }
 
 /** Custom cursor is non-critical — mount after idle / fine pointer only. */
@@ -41,13 +118,11 @@ function DeferredPortfolioCursor() {
 
 export function AppProviders({ children }: { children: ReactNode }) {
   return (
-    <SettingsContext.Provider>
-      <SettingsHydrator>
-        <ToastProvider>
-          <DeferredPortfolioCursor />
-          {children}
-        </ToastProvider>
-      </SettingsHydrator>
-    </SettingsContext.Provider>
+    <SettingsProvider>
+      <ToastProvider>
+        <DeferredPortfolioCursor />
+        {children}
+      </ToastProvider>
+    </SettingsProvider>
   )
 }
