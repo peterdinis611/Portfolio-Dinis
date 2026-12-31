@@ -8,6 +8,8 @@ const meta = {
   parameters: { layout: 'fullscreen', pathname: '/en' },
   args: {
     locale: 'en',
+    open: true,
+    onOpenChange: fn(),
     onOpenSearch: fn(),
   },
   decorators: [

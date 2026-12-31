@@ -37,6 +37,7 @@ const styles = stylex.create({
 })
 
 import { ContinueBar } from './ContinueBar'
+import { StreamingHeader } from './StreamingHeader'
 import { StreamingRoutePending } from './StreamingRoutePending'
 import { StreamingSidebar } from './StreamingSidebar'
 import { StreamingSuspenseFallback } from './StreamingSuspenseFallback'
@@ -66,6 +67,7 @@ function StreamingShellInner({ locale, children }: StreamingShellProps) {
   const router = useRouter()
   const { showSpinner, begin: beginPending } = useRoutePending()
   const [searchOpen, setSearchOpen] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
   const [introDone, setIntroDone] = useState(false)
   const [runtimeError, setRuntimeError] = useState<PortfolioError | null>(null)
   const [errorResetKey, setErrorResetKey] = useState(0)
@@ -206,7 +208,21 @@ function StreamingShellInner({ locale, children }: StreamingShellProps) {
 
       {!introDone ? <PreloadScreen lang={locale} onDone={() => setIntroDone(true)} /> : null}
 
-      <StreamingSidebar locale={locale} onOpenSearch={() => setSearchOpen(true)} />
+      <StreamingHeader
+        locale={locale}
+        menuOpen={menuOpen}
+        onMenuOpenChange={setMenuOpen}
+        onOpenSearch={() => setSearchOpen(true)}
+      />
+
+      <StreamingSidebar
+        locale={locale}
+        open={menuOpen}
+        onOpenChange={setMenuOpen}
+        onOpenSearch={() => setSearchOpen(true)}
+      />
+
+      {parsePortfolioRoute(pathname).page === 'about' ? <ContinueBar lang={locale} /> : null}
 
       {searchOpen ? (
         <StreamingSearchDialog
@@ -231,10 +247,9 @@ function StreamingShellInner({ locale, children }: StreamingShellProps) {
         aria-label={ui.notionMain}
         aria-busy={showSpinner || undefined}
       >
-        {parsePortfolioRoute(pathname).page === 'about' ? <ContinueBar lang={locale} /> : null}
         {mainContent}
         <StreamingRoutePending lang={locale} active={showSpinner} />
-        <ScrollToTop lang={locale} side="left" />
+        <ScrollToTop lang={locale} />
       </main>
     </div>
   )

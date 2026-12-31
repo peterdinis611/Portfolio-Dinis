@@ -5,7 +5,6 @@ import { BrandIcon } from '@/components/icons/BrandIcon'
 import { CollectionTiles } from '@/components/streaming/CollectionTiles'
 import { ContentRow } from '@/components/streaming/ContentRow'
 import { HeroCarousel } from '@/components/streaming/HeroCarousel'
-import { HubPills } from '@/components/streaming/HubPills'
 import { MediaCard } from '@/components/streaming/MediaCard'
 import { ScrollReveal } from '@/components/streaming/ScrollReveal'
 import { ExternalLink } from '@/components/ui/ExternalLink'
@@ -172,25 +171,8 @@ export function AboutPage({ lang }: { lang: Lang }) {
     label: ui[statLabelKey[item.id]],
   }))
 
-  const hubItems = [
-    {
-      id: 'for-you',
-      label: lang === 'sk' ? 'Pre vás' : 'For You',
-      href: pageHref(lang, 'about'),
-      active: true,
-    },
-    { id: 'projects', label: ui.projects, href: pageHref(lang, 'projects') },
-    { id: 'tech', label: ui.tech, href: pageHref(lang, 'tech') },
-    { id: 'notes', label: ui.notes, href: pageHref(lang, 'notes') },
-    { id: 'contact', label: ui.contact, href: pageHref(lang, 'contact') },
-  ]
-
   return (
     <div className="streaming-home streaming-home--rail">
-      <div className="streaming-home__hub">
-        <HubPills items={hubItems} />
-      </div>
-
       <HeroCarousel
         slides={heroSlides}
         eyebrow={lang === 'sk' ? 'Odporúčané pre vás' : 'Recommended for you'}

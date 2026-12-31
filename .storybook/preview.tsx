@@ -155,6 +155,7 @@ const preview: Preview = {
               'Contact',
               'Slovak Dark',
             ],
+            'StreamingHeader',
             'StreamingSidebar',
             'StreamingSearchDialog',
             'ScrollToTop',

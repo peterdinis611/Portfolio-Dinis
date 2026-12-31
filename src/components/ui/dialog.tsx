@@ -13,7 +13,7 @@ const styles = stylex.create({
   overlay: {
     position: 'fixed',
     inset: 0,
-    zIndex: 50,
+    zIndex: 70,
     backgroundColor: 'rgba(0,0,0,0.3)',
     backdropFilter: 'blur(4px)',
   },
@@ -21,7 +21,7 @@ const styles = stylex.create({
     position: 'fixed',
     top: '12vh',
     left: '50%',
-    zIndex: 50,
+    zIndex: 70,
     width: 'min(36rem, calc(100vw - 2rem))',
     translate: '-50% 0',
     overflow: 'hidden',
