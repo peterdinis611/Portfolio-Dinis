@@ -8,8 +8,8 @@ export const BIRTHDAY_DAY = 11
 export const BIRTHDAY_START_MS = bratislavaMidnightMs(2027, 1, 11)
 export const BIRTHDAY_END_MS = bratislavaMidnightMs(2027, 1, 12)
 
-const NYE_START_MS = bratislavaMidnightMs(2026, 12, 26)
-const NYE_END_MS = bratislavaMidnightMs(2027, 1, 3)
+export const NYE_START_MS = bratislavaMidnightMs(2026, 12, 26)
+export const NYE_END_MS = bratislavaMidnightMs(2027, 1, 3)
 
 const CHANGE_MARKS_MS = [NYE_START_MS, NYE_END_MS, BIRTHDAY_START_MS, BIRTHDAY_END_MS]
 

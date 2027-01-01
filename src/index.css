@@ -1974,6 +1974,26 @@ html.has-custom-cursor [contenteditable="true"] {
 }
 
 /* Disney-style splash (boot intro + Suspense) */
+:root[data-intro-skip] .disney-intro {
+  display: none !important;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+:root[data-celebration="nye"] .disney-intro:not(.disney-splash-inline) {
+  background:
+    radial-gradient(860px 460px at 50% 8%, rgba(255, 214, 140, 0.18), transparent 56%),
+    radial-gradient(640px 360px at 12% 82%, rgba(90, 150, 230, 0.2), transparent 54%),
+    radial-gradient(620px 340px at 88% 74%, rgba(255, 196, 110, 0.12), transparent 52%), #030612;
+}
+
+:root[data-celebration="birthday"] .disney-intro:not(.disney-splash-inline) {
+  background:
+    radial-gradient(780px 420px at 50% 12%, rgba(255, 154, 122, 0.22), transparent 58%),
+    radial-gradient(520px 320px at 14% 84%, rgba(255, 206, 150, 0.14), transparent 54%),
+    radial-gradient(480px 280px at 88% 72%, rgba(255, 120, 140, 0.12), transparent 52%), #120910;
+}
+
 .disney-intro {
   position: fixed;
   inset: 0;

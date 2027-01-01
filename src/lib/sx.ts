@@ -1,7 +1,11 @@
-import * as stylex from '@stylexjs/stylex'
 import type { StyleXStyles } from '@stylexjs/stylex'
+import * as stylex from '@stylexjs/stylex'
 
 type SxArg = StyleXStyles | string | false | null | undefined | readonly SxArg[]
+
+function isSxList(arg: SxArg): arg is readonly SxArg[] {
+  return Array.isArray(arg)
+}
 
 function collect(arg: SxArg, styles: StyleXStyles[], classes: string[]) {
   if (!arg) return
@@ -9,7 +13,7 @@ function collect(arg: SxArg, styles: StyleXStyles[], classes: string[]) {
     classes.push(arg)
     return
   }
-  if (Array.isArray(arg)) {
+  if (isSxList(arg)) {
     for (const item of arg) collect(item, styles, classes)
     return
   }

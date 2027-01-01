@@ -5,7 +5,6 @@ import dynamic from 'next/dynamic'
 import { usePathname, useRouter } from 'next/navigation'
 import { type ReactNode, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { PortfolioErrorBoundary } from '@/components/notion/PortfolioErrorBoundary'
-import { ErrorPage } from '@/components/notion/pages/ErrorPage'
 import type { PortfolioError } from '@/components/notion/portfolio-error'
 import { RoutePendingProvider, useRoutePending } from '@/components/notion/RoutePending'
 import { ScrollToTop } from '@/components/notion/ScrollToTop'
@@ -48,6 +47,11 @@ const StreamingSearchDialog = dynamic(
   { ssr: false },
 )
 
+const ErrorPage = dynamic(
+  () => import('@/components/notion/pages/ErrorPage').then((mod) => mod.ErrorPage),
+  { ssr: false },
+)
+
 type StreamingShellProps = {
   locale: Locale
   children: ReactNode
@@ -69,6 +73,7 @@ function StreamingShellInner({ locale, children }: StreamingShellProps) {
   const [searchOpen, setSearchOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [introDone, setIntroDone] = useState(false)
+  const finishIntro = useCallback(() => setIntroDone(true), [])
   const [runtimeError, setRuntimeError] = useState<PortfolioError | null>(null)
   const [errorResetKey, setErrorResetKey] = useState(0)
   const scrollPositions = useRef(new Map<string, number>())
@@ -206,7 +211,7 @@ function StreamingShellInner({ locale, children }: StreamingShellProps) {
         {ui.skipToContent}
       </a>
 
-      {!introDone ? <PreloadScreen lang={locale} onDone={() => setIntroDone(true)} /> : null}
+      {!introDone ? <PreloadScreen lang={locale} onDone={finishIntro} /> : null}
 
       <StreamingHeader
         locale={locale}

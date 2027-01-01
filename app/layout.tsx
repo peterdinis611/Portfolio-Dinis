@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Montserrat, Plus_Jakarta_Sans } from 'next/font/google'
 import Script from 'next/script'
 import '@/index.css'
+import { introBootScript } from '@/lib/intro-boot'
 import { getSiteUrl, seoCopy } from '@/lib/seo'
 
 const montserrat = Montserrat({
@@ -31,7 +32,7 @@ export const metadata: Metadata = {
 }
 
 /** Streaming UI defaults to dark navy; still respects saved preference. */
-const themeBootScript = `(function(){try{var t=localStorage.getItem('portfolio-theme');if(t!=='dark'&&t!=='light'){var m=document.cookie.match(/(?:^|; )portfolio-theme=(dark|light)/);t=m?m[1]:'dark'}var a=localStorage.getItem('portfolio-animations')||'on';var r=document.documentElement;r.dataset.theme=t;r.classList.toggle('dark',t==='dark');r.dataset.animations=a}catch(e){}})();`
+const themeBootScript = `(function(){try{var t=localStorage.getItem('portfolio-theme');if(t!=='dark'&&t!=='light'){var m=document.cookie.match(/(?:^|; )portfolio-theme=(dark|light)/);t=m?m[1]:'dark'}var a=localStorage.getItem('portfolio-animations')||'on';var r=document.documentElement;r.dataset.theme=t;r.classList.toggle('dark',t==='dark');r.dataset.animations=a}catch(e){}})();${introBootScript()}`
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
